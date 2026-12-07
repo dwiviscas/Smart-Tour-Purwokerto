@@ -1,9 +1,10 @@
 <?php
 
 /**
- * [BE] Middleware CekRole
+ * [BE] Anggota 1 - Middleware CekRole
  *
  * Membatasi halaman berdasarkan kolom users.role.
- * Contoh pemakaian di route: role:admin,pimpinan  |  role:customer
- * Role yang ada: pimpinan, admin, tour_leader, tim_medis, driver, media, customer
+ * Contoh di route: ->middleware('role:admin,pimpinan')
+ * Role yang dipakai: pimpinan, admin, tour_leader, tim_medis
+ * Daftarkan alias 'role' di bootstrap/app.php
  */
