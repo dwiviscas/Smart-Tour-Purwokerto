@@ -1,10 +1,10 @@
 <?php
 
 /**
- * [BE] DashboardController - Dashboard admin
+ * [BE] Anggota 1 - DashboardController - Dashboard operasional (UC12 Melihat Dashboard Operasional)
  *
  * Method & route:
- *   index() GET /admin/dashboard  admin.dashboard -> admin.dashboard
+ *   index()  GET /admin/dashboard -> admin.dashboard -> view admin.dashboard
  *
- *   Sumber: view v_dashboard_ringkasan, v_pembayaran_jatuh_tempo, tabel log_aktivitas, reservasi
+ *   Sumber: view SQL v_dashboard_ringkasan, v_pembayaran_jatuh_tempo, v_kesiapan_h1; tabel log_aktivitas, komplain
  */

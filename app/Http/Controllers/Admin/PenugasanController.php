@@ -1,11 +1,11 @@
 <?php
 
 /**
- * [BE] PenugasanController - Tugaskan pemandu/tim ke jadwal tour
+ * [BE] Anggota 4 - PenugasanController - Penugasan Tour Leader & Tim Medis (UC8 Menjadwalkan TL & Tim Medis)
  *
  * Method & route:
- *   store() POST /admin/penugasan  admin.penugasan.store
+ *   store()   POST   /admin/penugasan      -> admin.penugasan.store (trigger cek bentrok jadwal + kirim notifikasi)
+ *   destroy() DELETE /admin/penugasan/{id} -> admin.penugasan.destroy
  *
- *   Bentrok jadwal dicek otomatis oleh trigger database (akan muncul error bila bentrok).
  *   Tabel: penugasan
  */
