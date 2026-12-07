@@ -1,5 +1,4 @@
 {{--
-  [FE] Komponen: modal
-  Fungsi: Popup (Tambah Jadwal, Tambah Vendor, Tambah Pegawai, Cetak Struk)
-  Pakai di view: <x-modal />
+  [FE] Anggota 1 - Komponen: modal
+  Fungsi: Popup: Tambah Jadwal, Tambah Vendor, Tambah Pegawai, Catat Pembayaran, dll
 --}}
