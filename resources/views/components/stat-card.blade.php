@@ -1,5 +1,4 @@
 {{--
-  [FE] Komponen: stat-card
-  Fungsi: Kartu angka ringkasan + persentase
-  Pakai di view: <x-stat-card />
+  [FE] Anggota 1 - Komponen: stat-card
+  Fungsi: Kartu angka ringkasan (Dashboard & Keuangan)
 --}}

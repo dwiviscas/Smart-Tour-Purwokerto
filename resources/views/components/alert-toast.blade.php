@@ -1,5 +1,4 @@
 {{--
-  [FE] Komponen: alert-toast
+  [FE] Anggota 1 - Komponen: alert-toast
   Fungsi: Notifikasi berhasil / gagal
-  Pakai di view: <x-alert-toast />
 --}}

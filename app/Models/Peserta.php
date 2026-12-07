@@ -1,12 +1,12 @@
 <?php
 
 /**
- * [BE] Model Peserta
+ * [BE] Anggota 3 - Model Peserta
  *
  * Tabel      : peserta
- * Wajib isi  : protected $table = 'peserta'
- * Timestamps : tidak ada  -> wajib: public $timestamps = false
+ * Wajib isi  : protected $table = 'peserta';
+ * Timestamps : tidak ada -> wajib: public $timestamps = false;
  * Relasi     : belongsTo Reservasi
  *
- * Kolom lengkap: lihat tabel 'peserta' di database/smart_tour_db.sql
+ * Kolom lengkap: lihat CREATE TABLE peserta di database/smart_tour_db.sql
  */

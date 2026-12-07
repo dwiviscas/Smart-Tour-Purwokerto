@@ -1,5 +1,4 @@
 {{--
-  [FE] Komponen: badge-status
-  Fungsi: Label warna status (props: nilai ENUM dari database)
-  Pakai di view: <x-badge-status />
+  [FE] Anggota 1 - Komponen: badge-status
+  Fungsi: Label warna status dari nilai ENUM database
 --}}

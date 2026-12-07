@@ -1,12 +1,12 @@
 <?php
 
 /**
- * [BE] Model PaketWisata
+ * [BE] Anggota 2 - Model PaketWisata
  *
  * Tabel      : paket_wisata
- * Wajib isi  : protected $table = 'paket_wisata'
- * Timestamps : created_at + updated_at  -> biarkan default Laravel
- * Relasi     : belongsTo Destinasi, belongsTo KategoriPaket, hasMany PaketGaleri, PaketFasilitas, PaketTujuan, Itinerary, JadwalTour, Ulasan
+ * Wajib isi  : protected $table = 'paket_wisata';
+ * Timestamps : created_at + updated_at -> biarkan default Laravel
+ * Relasi     : belongsTo Destinasi, KategoriPaket; hasMany PaketFasilitas, PaketTujuan, Itinerary, JadwalTour
  *
- * Kolom lengkap: lihat tabel 'paket_wisata' di database/smart_tour_db.sql
+ * Kolom lengkap: lihat CREATE TABLE paket_wisata di database/smart_tour_db.sql
  */

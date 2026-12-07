@@ -1,8 +1,6 @@
 {{--
-  [FE] Layout halaman login/daftar
+  [FE] Anggota 1 - Layout halaman login (desain Figma: LOGIN ADMIN)
 
 
   Data dari BE: -
-
-  Dipakai semua halaman auth.
 --}}
