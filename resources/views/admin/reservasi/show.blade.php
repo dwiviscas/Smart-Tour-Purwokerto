@@ -1,19 +1,20 @@
 {{--
-  [FE] Detail Reservasi + modal Cetak Struk (Figma: Detail Reservasi, Cetak struk)
+  [FE] Anggota 3 - Detail Reservasi (Figma: Detail Reservasi)
 
   URL        : /admin/reservasi/{id}
   Nama route : admin.reservasi.show
 
   Data dari BE (variabel -> kolom yang dipakai):
-    $reservasi                 semua kolom tabel reservasi
-    $reservasi->peserta        nama, no_hp
-    $reservasi->timeline       keterangan, created_at
-    $reservasi->pembayaran     id, no_pembayaran, jenis, metode, penyedia, jumlah, status, bukti_transfer, tanggal_bayar
-    $reservasi->tambahan       layanan->nama, qty, harga, subtotal
+    $reservasi               semua kolom reservasi
+    $reservasi->peserta      nama, no_hp
+    $reservasi->timeline     keterangan, created_at
+    $reservasi->pembayaran   id, no_pembayaran, jenis, metode, jumlah, status, bukti_transfer, tanggal_bayar
+    $reservasi->suratOrder   id, no_so, tanggal_terbit
+    $sudahDibayar            angka
 
-  Tombol: konfirmasi reservasi, verifikasi pembayaran, cetak struk
+  Tombol: Konfirmasi, Batal, Terbitkan SO, Verifikasi pembayaran
 
-  Komponen: timeline, modal, badge-status
+  Modal Catat Pembayaran: jenis (dp/pelunasan/lunas_langsung), metode, penyedia, jumlah, bukti_transfer
 
-  JS: resources/js/modal.js
+  Modal Cetak Struk (Figma): pilihan sertakan rincian peserta -> buka admin.reservasi.struk
 --}}

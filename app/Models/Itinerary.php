@@ -1,12 +1,12 @@
 <?php
 
 /**
- * [BE] Model Itinerary
+ * [BE] Anggota 2 - Model Itinerary
  *
  * Tabel      : itinerary
- * Wajib isi  : protected $table = 'itinerary'
- * Timestamps : tidak ada  -> wajib: public $timestamps = false
+ * Wajib isi  : protected $table = 'itinerary';
+ * Timestamps : tidak ada -> wajib: public $timestamps = false;
  * Relasi     : belongsTo PaketWisata
  *
- * Kolom lengkap: lihat tabel 'itinerary' di database/smart_tour_db.sql
+ * Kolom lengkap: lihat CREATE TABLE itinerary di database/smart_tour_db.sql
  */

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * [BE] Model Destinasi
+ * [BE] Anggota 2 - Model Destinasi
  *
  * Tabel      : destinasi
- * Wajib isi  : protected $table = 'destinasi'
- * Timestamps : tidak ada  -> wajib: public $timestamps = false
+ * Wajib isi  : protected $table = 'destinasi';
+ * Timestamps : tidak ada -> wajib: public $timestamps = false;
  * Relasi     : hasMany PaketWisata
  *
- * Kolom lengkap: lihat tabel 'destinasi' di database/smart_tour_db.sql
+ * Kolom lengkap: lihat CREATE TABLE destinasi di database/smart_tour_db.sql
  */

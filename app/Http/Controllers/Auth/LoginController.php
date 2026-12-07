@@ -1,14 +1,13 @@
 <?php
 
 /**
- * [BE] LoginController - Login user, login admin, logout
+ * [BE] Anggota 1 - LoginController - Login semua pengguna (pimpinan, admin, tour leader, tim medis) & logout
  *
  * Method & route:
- *   form()        GET  /login               login               -> auth.login
- *   proses()      POST /login               login.proses
- *   formAdmin()   GET  /admin/login         admin.login         -> auth.login-admin
- *   prosesAdmin() POST /admin/login         admin.login.proses
- *   logout()      POST /logout              logout
+ *   arahkan()  GET  /                -> beranda   (arahkan sesuai role: admin/pimpinan -> admin.dashboard, TL/medis -> lapangan.tugas)
+ *   form()     GET  /login           -> login         -> view auth.login
+ *   proses()   POST /login           -> login.proses
+ *   logout()   POST /logout          -> logout
  *
- *   Tabel: users
+ *   Tabel: users (cek kolom role & status = aktif)
  */

@@ -1,15 +1,14 @@
 {{--
-  [FE] Keuangan (Figma: Keuangan)
+  [FE] Anggota 1 - Keuangan (Figma: Keuangan)
 
   URL        : /admin/keuangan
   Nama route : admin.keuangan
 
   Data dari BE (variabel -> kolom yang dipakai):
-    $total                     total_pendapatan, total_pengeluaran, laba_bersih
-    $grafik                    bulan, pendapatan, pengeluaran, laba_bersih  (dari v_keuangan_bulanan)
-    $filter                    dari, sampai
+    $total                   total_pendapatan, total_pengeluaran, laba_bersih
+    $grafik                  bulan, pendapatan, pengeluaran, laba_bersih (v_keuangan_bulanan)
+    $pengeluaran             tanggal, kategori, keterangan, jumlah
+    $filter                  dari, sampai
 
-  Komponen: stat-card, chart
-
-  JS: resources/js/chart.js
+  Input modal pengeluaran: kategori, keterangan, jumlah, tanggal
 --}}

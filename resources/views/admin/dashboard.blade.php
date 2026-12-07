@@ -1,16 +1,18 @@
 {{--
-  [FE] Dashboard (Figma: Admin 1)
+  [FE] Anggota 1 - Dashboard (Figma: Admin 1) - UC12
 
   URL        : /admin/dashboard
   Nama route : admin.dashboard
 
   Data dari BE (variabel -> kolom yang dipakai):
-    $ringkasan                 reservasi_aktif, total_reservasi, total_paket, tur_aktif, jatuh_tempo_7_hari, pembayaran_terlambat, total_pendapatan, total_pengeluaran
-    $peringatan                kode_booking, nama_pemesan, sisa_hari, sisa_tagihan, status_pembayaran
-    $aktivitas                 aktivitas, created_at, user->nama
-    $trenReservasi             bulan, jumlah
+    $ringkasan               reservasi_aktif, total_reservasi, tur_aktif, jatuh_tempo_7_hari, pembayaran_terlambat, komplain_terbuka, total_pendapatan (v_dashboard_ringkasan)
+    $jatuhTempo              kode_booking, nama_pemesan, nama_paket, batas_pelunasan, sisa_tagihan, sisa_hari (v_pembayaran_jatuh_tempo)
+    $kesiapanH1              nama_paket, tanggal_berangkat, item_lengkap, total_item (v_kesiapan_h1)
+    $aktivitas               aktivitas, created_at, user->nama
+    $trenReservasi           bulan, jumlah
+    $tindakan                menunggu_konfirmasi, menunggu_verifikasi, komplain_terbuka (angka)
 
-  Komponen: stat-card, chart, tabel-data
+  Komponen: stat-card, badge-status
 
-  JS: resources/js/chart.js
+  Tombol 'Cek Pelunasan H-7' -> POST admin.pembayaran.cek
 --}}
