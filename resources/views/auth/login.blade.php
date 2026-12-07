@@ -1,12 +1,10 @@
 {{--
-  [FE] Login User (Figma: Desktop - 9 / LOGIN USER)
+  [FE] Anggota 1 - Login semua pengguna (Figma: LOGIN ADMIN)
 
   URL        : /login
   Nama route : login
 
   Data dari BE: -
 
-  Input form: email (email atau no. HP), password, remember
-
-  Tombol: Lanjut dengan Google, Continue with Facebook
+  Input form: email, password, remember
 --}}

@@ -1,6 +1,7 @@
 -- =====================================================================
 --  DATABASE  : smart_tour_db
 --  Sistem Informasi Manajemen Operasional Smart Tour Purwokerto
+--  Versi 2: sesuai cakupan laporan APSI (tanpa fitur pelanggan online)
 --  Kelompok 6 - SI-09C - Tugas Besar APSI
 --  Kompatibel: MySQL 5.7+/8.x (Laragon) dan MariaDB 10.3+ (XAMPP)
 --  Cara pakai: phpMyAdmin > tab Import > pilih file ini > Go
@@ -17,17 +18,16 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- 1. PENGGUNA & HAK AKSES
 -- =====================================================================
 
--- Semua akun: pimpinan, admin, tour leader, tim medis, driver, customer
+-- Semua akun pengguna sistem: pimpinan, admin, tour leader, tim medis, driver, media
+-- (pelanggan BUKAN pengguna sistem; datanya dicatat admin di inquiry & reservasi)
 CREATE TABLE users (
     id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nama              VARCHAR(100) NOT NULL,
     email             VARCHAR(100) NOT NULL UNIQUE,
-    no_hp             VARCHAR(20)  NULL UNIQUE COMMENT 'unik, dipakai untuk login "Email atau Nomor HP"',
-    password          VARCHAR(255) NULL COMMENT 'hash bcrypt; NULL bila daftar lewat Google/Facebook',
-    login_provider    ENUM('email','google','facebook') NOT NULL DEFAULT 'email',
-    provider_id       VARCHAR(100) NULL COMMENT 'ID akun Google/Facebook',
-    role              ENUM('pimpinan','admin','tour_leader','tim_medis','driver','media','customer')
-                      NOT NULL DEFAULT 'customer',
+    no_hp             VARCHAR(20)  NULL UNIQUE COMMENT 'unik',
+    password          VARCHAR(255) NOT NULL COMMENT 'hash bcrypt, jangan simpan teks asli',
+    role              ENUM('pimpinan','admin','tour_leader','tim_medis','driver','media')
+                      NOT NULL DEFAULT 'admin',
     foto              VARCHAR(255) NULL,
     alamat            VARCHAR(255) NULL,
     status            ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
@@ -35,18 +35,6 @@ CREATE TABLE users (
     remember_token    VARCHAR(100) NULL,
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
--- Kode OTP 4 digit untuk verifikasi email & reset kata sandi (layar "Email Verification")
-CREATE TABLE kode_verifikasi (
-    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    email       VARCHAR(100) NOT NULL,
-    kode        CHAR(4) NOT NULL,
-    jenis       ENUM('verifikasi_email','reset_password') NOT NULL,
-    kedaluwarsa DATETIME NOT NULL,
-    dipakai     TINYINT(1) NOT NULL DEFAULT 0,
-    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_email (email)
 ) ENGINE=InnoDB;
 
 -- Data tambahan pegawai (menu "Tim & Pemandu" / "Tambah Pegawai")
@@ -183,16 +171,6 @@ CREATE TABLE itinerary (
     CONSTRAINT fk_itinerary_paket FOREIGN KEY (paket_id) REFERENCES paket_wisata(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- "Pilih Paket Tambahan": Asuransi Perjalanan, Dokumentasi Profesional, Penjemputan, ...
-CREATE TABLE layanan_tambahan (
-    id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    nama    VARCHAR(100) NOT NULL,
-    harga   DECIMAL(12,2) NOT NULL DEFAULT 0,
-    satuan  ENUM('per_orang','per_pesanan') NOT NULL DEFAULT 'per_orang',
-    status  ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
-    CONSTRAINT chk_tambahan_harga CHECK (harga >= 0)
-) ENGINE=InnoDB;
-
 -- Jadwal keberangkatan per paket ("Tambah Jadwal Tour", "Jadwal Ketersediaan")
 CREATE TABLE jadwal_tour (
     id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -274,11 +252,10 @@ CREATE TABLE rincian_biaya (
     CONSTRAINT fk_rincian_perhitungan FOREIGN KEY (perhitungan_id) REFERENCES perhitungan_biaya(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Reservasi / booking (dari website customer ATAU dari inquiry admin)
+-- Reservasi: dicatat admin dari inquiry pelanggan
 CREATE TABLE reservasi (
     id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     kode_booking       VARCHAR(20) NOT NULL UNIQUE COMMENT 'contoh: BLI3234',
-    user_id            INT UNSIGNED NULL COMMENT 'akun customer, NULL bila dicatat admin',
     inquiry_id         INT UNSIGNED NULL,
     jadwal_id          INT UNSIGNED NOT NULL,
     nama_pemesan       VARCHAR(100) NOT NULL,
@@ -289,7 +266,7 @@ CREATE TABLE reservasi (
     jumlah_peserta     SMALLINT UNSIGNED NOT NULL,
     harga_per_orang    DECIMAL(12,2) NOT NULL,
     subtotal           DECIMAL(14,2) NOT NULL,
-    biaya_tambahan     DECIMAL(14,2) NOT NULL DEFAULT 0,
+    biaya_tambahan     DECIMAL(14,2) NOT NULL DEFAULT 0 COMMENT 'biaya lain di luar harga paket',
     diskon             DECIMAL(14,2) NOT NULL DEFAULT 0,
     total_bayar        DECIMAL(14,2) NOT NULL,
     nominal_dp         DECIMAL(14,2) NOT NULL DEFAULT 0,
@@ -305,7 +282,6 @@ CREATE TABLE reservasi (
     updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT chk_reservasi_peserta CHECK (jumlah_peserta > 0),
     CONSTRAINT chk_reservasi_total   CHECK (total_bayar >= 0 AND diskon >= 0),
-    CONSTRAINT fk_reservasi_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT fk_reservasi_inquiry FOREIGN KEY (inquiry_id) REFERENCES inquiry(id) ON DELETE SET NULL,
     CONSTRAINT fk_reservasi_jadwal  FOREIGN KEY (jadwal_id)  REFERENCES jadwal_tour(id) ON UPDATE CASCADE,
     CONSTRAINT fk_reservasi_admin   FOREIGN KEY (dikonfirmasi_oleh) REFERENCES users(id) ON DELETE SET NULL,
@@ -323,17 +299,6 @@ CREATE TABLE peserta (
     tanggal_lahir DATE NULL,
     catatan_kesehatan VARCHAR(255) NULL COMMENT 'untuk tim medis',
     CONSTRAINT fk_peserta_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE reservasi_tambahan (
-    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    reservasi_id  INT UNSIGNED NOT NULL,
-    tambahan_id   INT UNSIGNED NOT NULL,
-    qty           SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-    harga         DECIMAL(12,2) NOT NULL,
-    subtotal      DECIMAL(14,2) NOT NULL,
-    CONSTRAINT fk_rt_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE CASCADE,
-    CONSTRAINT fk_rt_tambahan  FOREIGN KEY (tambahan_id)  REFERENCES layanan_tambahan(id)
 ) ENGINE=InnoDB;
 
 -- "Timeline Reservasi": Reservasi dibuat -> Dikonfirmasi admin -> Pembayaran berhasil -> ...
@@ -362,7 +327,7 @@ CREATE TABLE surat_order (
 ) ENGINE=InnoDB;
 
 -- =====================================================================
--- 4. PEMBAYARAN, PENGINGAT, REFUND
+-- 4. PEMBAYARAN & PENGINGAT
 -- =====================================================================
 
 CREATE TABLE pembayaran (
@@ -394,20 +359,6 @@ CREATE TABLE pengingat_pembayaran (
     status         ENUM('terjadwal','terkirim','gagal') NOT NULL DEFAULT 'terjadwal',
     dikirim_pada   DATETIME NULL,
     CONSTRAINT fk_pengingat_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE refund (
-    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    reservasi_id   INT UNSIGNED NOT NULL,
-    jumlah         DECIMAL(14,2) NOT NULL,
-    alasan         TEXT NOT NULL,
-    status         ENUM('diajukan','disetujui','ditolak','selesai') NOT NULL DEFAULT 'diajukan',
-    diproses_oleh  INT UNSIGNED NULL,
-    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT chk_refund_jumlah CHECK (jumlah > 0),
-    CONSTRAINT fk_refund_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE CASCADE,
-    CONSTRAINT fk_refund_admin     FOREIGN KEY (diproses_oleh) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- =====================================================================
@@ -576,37 +527,9 @@ CREATE TABLE evaluasi (
     CONSTRAINT fk_eval_admin     FOREIGN KEY (dicatat_oleh) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- Ulasan publik di website ("Kata Mereka Tentang Smart Tour")
-CREATE TABLE ulasan (
-    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id       INT UNSIGNED NOT NULL,
-    paket_id      INT UNSIGNED NOT NULL,
-    reservasi_id  INT UNSIGNED NULL,
-    rating        TINYINT UNSIGNED NOT NULL,
-    komentar      TEXT NULL,
-    tampil        TINYINT(1) NOT NULL DEFAULT 1,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_ulasan_rating CHECK (rating BETWEEN 1 AND 5),
-    CONSTRAINT fk_ulasan_user      FOREIGN KEY (user_id)  REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_ulasan_paket     FOREIGN KEY (paket_id) REFERENCES paket_wisata(id) ON DELETE CASCADE,
-    CONSTRAINT fk_ulasan_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
 -- =====================================================================
--- 8. DOKUMEN, NOTIFIKASI, CHAT, KEUANGAN, LOG
+-- 8. NOTIFIKASI, KEUANGAN, LOG
 -- =====================================================================
-
--- "Dokumen Perjalanan": E-Ticket, Voucher Hotel, Travel Insurance, Itinerary PDF
-CREATE TABLE dokumen_perjalanan (
-    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    reservasi_id  INT UNSIGNED NOT NULL,
-    jenis         ENUM('e_ticket','voucher_hotel','asuransi','itinerary','surat_order','struk','lainnya') NOT NULL,
-    nama_file     VARCHAR(150) NOT NULL,
-    path_file     VARCHAR(255) NOT NULL,
-    ukuran_kb     INT UNSIGNED NULL,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_dokumen_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
 
 CREATE TABLE notifikasi (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -619,32 +542,6 @@ CREATE TABLE notifikasi (
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_notif_user (user_id, dibaca)
-) ENGINE=InnoDB;
-
--- Fitur "Chat" / "Percakapan" customer <-> admin
-CREATE TABLE percakapan (
-    id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    customer_id  INT UNSIGNED NOT NULL,
-    admin_id     INT UNSIGNED NULL,
-    reservasi_id INT UNSIGNED NULL,
-    status       ENUM('terbuka','ditutup') NOT NULL DEFAULT 'terbuka',
-    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_chat_customer  FOREIGN KEY (customer_id)  REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_chat_admin     FOREIGN KEY (admin_id)     REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_chat_reservasi FOREIGN KEY (reservasi_id) REFERENCES reservasi(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE pesan (
-    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    percakapan_id INT UNSIGNED NOT NULL,
-    pengirim_id   INT UNSIGNED NOT NULL,
-    isi           TEXT NOT NULL,
-    lampiran      VARCHAR(255) NULL,
-    dibaca        TINYINT(1) NOT NULL DEFAULT 0,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_pesan_percakapan FOREIGN KEY (percakapan_id) REFERENCES percakapan(id) ON DELETE CASCADE,
-    CONSTRAINT fk_pesan_pengirim   FOREIGN KEY (pengirim_id)   REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Pengeluaran operasional di luar vendor (gaji TL, BBM, P3K, iklan, dll) - menu "Keuangan"
@@ -890,15 +787,6 @@ FROM (
 ) t
 GROUP BY bulan;
 
--- Rating rata-rata tiap paket
-CREATE OR REPLACE VIEW v_rating_paket AS
-SELECT p.id AS paket_id, p.nama_paket,
-       ROUND(COALESCE(AVG(u.rating),0),1) AS rating,
-       COUNT(u.id)                         AS jumlah_ulasan
-  FROM paket_wisata p
-  LEFT JOIN ulasan u ON u.paket_id = p.id AND u.tampil = 1
- GROUP BY p.id, p.nama_paket;
-
 -- =====================================================================
 -- 12. DATA CONTOH (seed)
 --     Semua akun contoh memakai kata sandi:  password
@@ -910,21 +798,18 @@ INSERT INTO users (nama, email, no_hp, password, role, email_verified_at) VALUES
 ('Rahmat Samuel Hidayat', 'samuel33@gmail.com',     '082234893791', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'tour_leader', NOW()),
 ('Rahma Wapala',          'rahmanih@gmail.com',     '083292870938', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'tim_medis',   NOW()),
 ('Kurniawan',             'kurniawan@smarttour.com','085231254546', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'driver',      NOW()),
-('Yunita Rahmah',         'yunita@gmail.com',       '085764732947', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'customer',    NOW());
-
-INSERT INTO users (nama, email, no_hp, password, role, email_verified_at) VALUES
-('Iqbal', 'iqbal@smarttour.com', '081277778888', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'media', NOW());
+('Iqbal',                 'iqbal@smarttour.com',    '081277778888', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'media',       NOW());
 
 INSERT INTO pegawai (user_id, nik_pegawai, jabatan, keahlian, bahasa, status_kerja, rating, tanggal_masuk) VALUES
 (3, 'TL-001', 'Tour Guide', 'Sejarah, budaya, alam', 'Indonesia, Inggris', 'mahasiswa', 4.9, '2024-02-01'),
 (4, 'MD-001', 'Tim Medis',  'P3K, pertolongan pertama', 'Indonesia', 'freelance', NULL, '2024-05-10'),
 (5, 'DR-001', 'Driver',     'Rute Jawa-Bali', 'Indonesia', 'tetap', NULL, '2023-01-15'),
-(7, 'MDA-001','Media',      'Live TikTok & dokumentasi', 'Indonesia', 'tetap', NULL, '2024-08-01');
+(6, 'MDA-001','Media',      'Live TikTok & dokumentasi', 'Indonesia', 'tetap', NULL, '2024-08-01');
 
 INSERT INTO ketersediaan_pegawai (pegawai_id, hari) VALUES
 (1,'sen'),(1,'sel'),(1,'kam'),(1,'sab');
 
-INSERT INTO pengaturan_user (user_id) VALUES (1),(2),(3),(4),(5),(6),(7);
+INSERT INTO pengaturan_user (user_id) VALUES (1),(2),(3),(4),(5),(6);
 
 INSERT INTO kategori_paket (nama) VALUES ('Pantai'), ('Gunung'), ('Wisata Alam'), ('Sejarah & Budaya'), ('Religi');
 
@@ -954,11 +839,6 @@ INSERT INTO itinerary (paket_id, hari_ke, jam, judul, deskripsi, lokasi, urutan)
 (1, 3, '10:00:00', 'Garuda Wisnu Kencana',       'Dilanjutkan kepulangan',          'GWK', 1),
 (2, 1, '22:00:00', 'Penjemputan dan perjalanan menuju Bromo', NULL,                 'Purwokerto', 1),
 (2, 2, '04:00:00', 'Sunrise Penanjakan',         'Sunrise, lautan pasir, dan kembali', 'Bromo', 1);
-
-INSERT INTO layanan_tambahan (nama, harga, satuan) VALUES
-('Travel Insurance',         25000, 'per_orang'),
-('Dokumentasi Profesional',  50000, 'per_pesanan'),
-('Snack & Minuman',          20000, 'per_orang');
 
 INSERT INTO paket_tujuan (paket_id, nama_tujuan, urutan) VALUES
 (1, 'Tanah Lot', 1), (1, 'Pantai Melasti', 2), (1, 'Garuda Wisnu Kencana', 3),
@@ -998,18 +878,15 @@ INSERT INTO rincian_biaya (perhitungan_id, komponen, kategori, qty, harga_satuan
 (1, 'Honor TL & tim medis','personel',     2,  500000,  1000000);
 
 -- Reservasi contoh (batas_pelunasan diisi otomatis oleh trigger)
-INSERT INTO reservasi (kode_booking, user_id, jadwal_id, nama_pemesan, email, no_hp, tipe_perjalanan, jumlah_peserta,
+INSERT INTO reservasi (kode_booking, inquiry_id, jadwal_id, nama_pemesan, instansi, email, no_hp, tipe_perjalanan, jumlah_peserta,
                        harga_per_orang, subtotal, biaya_tambahan, diskon, total_bayar, nominal_dp, batas_dp,
                        status_reservasi, dikonfirmasi_oleh) VALUES
-('BLI3234', 6, 1, 'Yunita Rahmah', 'yunita@gmail.com', '085764732947', 'grup', 2,
- 1250000, 2500000, 50000, 200000, 2350000, 1000000, '2026-12-08', 'dikonfirmasi', 2);
+('BLI3234', NULL, 1, 'Yunita Rahmah', NULL, 'yunita@gmail.com', '085764732947', 'grup', 2,
+ 1250000, 2500000, 0, 200000, 2300000, 1000000, '2026-12-08', 'dikonfirmasi', 2);
 
 INSERT INTO peserta (reservasi_id, nama, no_hp, jenis_kelamin) VALUES
 (1, 'Yunita Rahmah', '085764732947', 'P'),
 (1, 'Dwi Visca',     '081200001111', 'P');
-
-INSERT INTO reservasi_tambahan (reservasi_id, tambahan_id, qty, harga, subtotal) VALUES
-(1, 1, 2, 25000, 50000);
 
 INSERT INTO surat_order (no_so, reservasi_id, tanggal_terbit, diterbitkan_oleh) VALUES
 ('SO/2026/12/0001', 1, '2026-12-04', 2);
@@ -1033,14 +910,6 @@ INSERT INTO penugasan (jadwal_id, user_id, peran, ditugaskan_oleh) VALUES
 (1, 5, 'driver',      2);
 
 CALL sp_buat_checklist(1);
-
-INSERT INTO ulasan (user_id, paket_id, reservasi_id, rating, komentar) VALUES
-(6, 1, 1, 5, 'Sangat nyaman dan aman, saya sangat puas');
-
-INSERT INTO percakapan (customer_id, admin_id, reservasi_id) VALUES (6, 2, 1);
-INSERT INTO pesan (percakapan_id, pengirim_id, isi) VALUES
-(1, 6, 'Untuk dokumen ini bisa diunduh kembali?'),
-(1, 2, 'Tentu! Silakan unduh kembali melalui menu Dokumen ya');
 
 INSERT INTO log_aktivitas (user_id, aktivitas, tabel, data_id) VALUES
 (2, 'Reservasi BLI3234 dikonfirmasi', 'reservasi', 1),
