@@ -1,12 +1,19 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model ReservasiTimeline
- *
- * Tabel      : reservasi_timeline
- * Wajib isi  : protected $table = 'reservasi_timeline';
- * Timestamps : hanya created_at -> wajib: const UPDATED_AT = null;
- * Relasi     : belongsTo Reservasi
- *
- * Kolom lengkap: lihat CREATE TABLE reservasi_timeline di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ReservasiTimeline extends Model
+{
+    protected $table = 'reservasi_timeline';
+
+    const UPDATED_AT = null;
+
+    protected $fillable = ['reservasi_id', 'keterangan', 'oleh'];
+
+    public function reservasi()
+    {
+        return $this->belongsTo(Reservasi::class, 'reservasi_id');
+    }
+}

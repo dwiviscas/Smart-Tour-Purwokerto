@@ -1,12 +1,31 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model Sanksi
- *
- * Tabel      : sanksi
- * Wajib isi  : protected $table = 'sanksi';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : belongsTo Komplain, belongsTo User (kru), belongsTo User (diputuskan_oleh)
- *
- * Kolom lengkap: lihat CREATE TABLE sanksi di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Sanksi extends Model
+{
+    protected $table = 'sanksi';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'komplain_id', 'user_id', 'jenis_sanksi', 'keterangan', 'diputuskan_oleh', 'tanggal',
+    ];
+
+    protected function casts(): array
+    {
+        return ['tanggal' => 'date'];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function pemutus()
+    {
+        return $this->belongsTo(User::class, 'diputuskan_oleh');
+    }
+}
