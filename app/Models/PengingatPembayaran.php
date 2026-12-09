@@ -1,12 +1,19 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model PengingatPembayaran
- *
- * Tabel      : pengingat_pembayaran
- * Wajib isi  : protected $table = 'pengingat_pembayaran';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : belongsTo Reservasi
- *
- * Kolom lengkap: lihat CREATE TABLE pengingat_pembayaran di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PengingatPembayaran extends Model
+{
+    protected $table = 'pengingat_pembayaran';
+
+    public $timestamps = false;
+
+    protected $fillable = ['reservasi_id', 'jenis', 'kanal', 'jadwal_kirim', 'status', 'dikirim_pada'];
+
+    public function reservasi()
+    {
+        return $this->belongsTo(Reservasi::class, 'reservasi_id');
+    }
+}

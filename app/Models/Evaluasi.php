@@ -1,12 +1,19 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model Evaluasi
- *
- * Tabel      : evaluasi
- * Wajib isi  : protected $table = 'evaluasi';
- * Timestamps : hanya created_at -> wajib: const UPDATED_AT = null;
- * Relasi     : belongsTo JadwalTour, belongsTo Reservasi
- *
- * Kolom lengkap: lihat CREATE TABLE evaluasi di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Evaluasi extends Model
+{
+    protected $table = 'evaluasi';
+
+    const UPDATED_AT = null;
+
+    protected $fillable = ['jadwal_id', 'reservasi_id', 'jenis', 'skor', 'catatan', 'dicatat_oleh'];
+
+    public function jadwal()
+    {
+        return $this->belongsTo(JadwalTour::class, 'jadwal_id');
+    }
+}
