@@ -1,12 +1,36 @@
 <?php
-
-/**
- * [BE] Anggota 2 - Model PerhitunganBiaya
- *
- * Tabel      : perhitungan_biaya
- * Wajib isi  : protected $table = 'perhitungan_biaya';
- * Timestamps : hanya created_at -> wajib: const UPDATED_AT = null;
- * Relasi     : belongsTo Inquiry, hasMany RincianBiaya, belongsTo User (disetujui_oleh)
- *
- * Kolom lengkap: lihat CREATE TABLE perhitungan_biaya di database/smart_tour_db.sql
- */
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 2 - Model PerhitunganBiaya (tabel: perhitungan_biaya) - UC3 */
+class PerhitunganBiaya extends Model
+{
+    protected $table = 'perhitungan_biaya';
+    const UPDATED_AT = null;
+ 
+    protected $fillable = [
+        'inquiry_id', 'jumlah_peserta', 'total_modal', 'margin_persen', 'harga_per_orang', 'total_harga',
+        'luar_margin', 'status_persetujuan', 'disetujui_oleh', 'tanggal_persetujuan', 'catatan', 'dibuat_oleh',
+    ];
+ 
+    protected function casts(): array
+    {
+        return ['tanggal_persetujuan' => 'datetime'];
+    }
+ 
+    public function inquiry()
+    {
+        return $this->belongsTo(Inquiry::class, 'inquiry_id');
+    }
+ 
+    public function rincian()
+    {
+        return $this->hasMany(RincianBiaya::class, 'perhitungan_id');
+    }
+ 
+    public function penyetuju()
+    {
+        return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+}

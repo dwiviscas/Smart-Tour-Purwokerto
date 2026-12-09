@@ -1,12 +1,19 @@
 <?php
-
-/**
- * [BE] Anggota 2 - Model PaketTujuan
- *
- * Tabel      : paket_tujuan
- * Wajib isi  : protected $table = 'paket_tujuan';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : belongsTo PaketWisata
- *
- * Kolom lengkap: lihat CREATE TABLE paket_tujuan di database/smart_tour_db.sql
- */
+ 
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 2 - Model PaketTujuan (tabel: paket_tujuan) */
+class PaketTujuan extends Model
+{
+    protected $table = 'paket_tujuan';
+    public $timestamps = false;
+ 
+    protected $fillable = ['paket_id', 'nama_tujuan', 'urutan'];
+ 
+    public function paket()
+    {
+        return $this->belongsTo(PaketWisata::class, 'paket_id');
+    }
+}

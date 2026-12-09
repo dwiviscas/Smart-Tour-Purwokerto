@@ -1,12 +1,19 @@
 <?php
-
-/**
- * [BE] Anggota 2 - Model Destinasi
- *
- * Tabel      : destinasi
- * Wajib isi  : protected $table = 'destinasi';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : hasMany PaketWisata
- *
- * Kolom lengkap: lihat CREATE TABLE destinasi di database/smart_tour_db.sql
- */
+ 
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 2 - Model Destinasi (tabel: destinasi) - Bali, Bromo, dll */
+class Destinasi extends Model
+{
+    protected $table = 'destinasi';
+    public $timestamps = false;
+ 
+    protected $fillable = ['nama', 'provinsi', 'negara', 'deskripsi', 'gambar', 'latitude', 'longitude', 'populer'];
+ 
+    public function paket()
+    {
+        return $this->hasMany(PaketWisata::class, 'destinasi_id');
+    }
+}
