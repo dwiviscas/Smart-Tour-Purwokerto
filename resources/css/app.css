@@ -1,9 +1,17 @@
 @import 'tailwindcss';
-
+ 
+/* Beri tahu Tailwind file mana saja yang memakai class Tailwind */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
+@source '../**/*.blade.php';
+@source '../**/*.js';
+ 
+/* Warna & font dari Figma Smart Tour */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+ 
+    --color-primary: #142d4e;    /* biru tua: sidebar, footer, judul */
+    --color-secondary: #2563eb;  /* biru terang: tombol utama */
+    --color-third: #14b8a6;      /* hijau toska: aksen */
+    --color-canvas: #f3f6fa;     /* abu muda: latar halaman */
 }
