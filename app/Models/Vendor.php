@@ -1,12 +1,23 @@
 <?php
-
-/**
- * [BE] Anggota 2 - Model Vendor
- *
- * Tabel      : vendor
- * Wajib isi  : protected $table = 'vendor';
- * Timestamps : created_at + updated_at -> biarkan default Laravel
- * Relasi     : hasMany KontrakVendor, hasMany JadwalVendor
- *
- * Kolom lengkap: lihat CREATE TABLE vendor di database/smart_tour_db.sql
- */
+ 
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 2 - Model Vendor (tabel: vendor) - bus, hotel, restoran, tiket wisata (UC7) */
+class Vendor extends Model
+{
+    protected $table = 'vendor';
+ 
+    protected $fillable = ['nama_vendor', 'kategori', 'kontak_person', 'no_hp', 'email', 'alamat', 'kapasitas', 'keterangan', 'status'];
+ 
+    public function kontrak()
+    {
+        return $this->hasMany(KontrakVendor::class, 'vendor_id')->latest('tanggal_mulai');
+    }
+ 
+    public function jadwalVendor()
+    {
+        return $this->hasMany(JadwalVendor::class, 'vendor_id');
+    }
+}
