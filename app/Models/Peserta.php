@@ -1,12 +1,21 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model Peserta
- *
- * Tabel      : peserta
- * Wajib isi  : protected $table = 'peserta';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : belongsTo Reservasi
- *
- * Kolom lengkap: lihat CREATE TABLE peserta di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Peserta extends Model
+{
+    protected $table = 'peserta';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'reservasi_id', 'nama', 'no_hp', 'jenis_kelamin', 'tanggal_lahir', 'catatan_kesehatan',
+    ];
+
+    public function reservasi()
+    {
+        return $this->belongsTo(Reservasi::class, 'reservasi_id');
+    }
+}
