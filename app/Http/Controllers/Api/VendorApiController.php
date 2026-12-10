@@ -1,24 +1,53 @@
 <?php 
   
 namespace App\Http\Controllers\Api; 
-  
 use App\Http\Controllers\Controller; 
 use App\Models\Vendor; 
 use Illuminate\Http\Request; 
+use Illuminate\Support\Facades\Validator; 
   
 /** 
  * [API] Anggota 2 - REST API Vendor (hanya membaca data, mengembalikan JSON) 
  *   GET /api/vendor        -> daftar vendor 
  *   GET /api/vendor/{id}   -> detail satu vendor 
+ *   Contoh filter: /api/vendor?kategori=hotel 
  */ 
 class VendorApiController extends Controller 
 { 
     // GET /api/vendor 
     public function index(Request $request) 
     { 
+        // 1. Validasi parameter filter (server-side) 
+        $validator = Validator::make($request->all(), [ 
+            'cari'     => 'nullable|string|max:100', 
+            'kategori' => 'nullable|in:transportasi,hotel,restoran,tiket_wisata,lainnya', 
+            'status'   => 'nullable|in:aktif,nonaktif', 
+        ]); 
+  
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'Parameter tidak valid', 
+                'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
+        // 2. Ambil data + terapkan filter 
         $query = Vendor::with([])->orderBy('nama_vendor'); 
   
-        $data = $query->get()->map(fn ($v) => $this->ringkas($v)); return response()->json([ 
+        if ($request->filled('cari')) { 
+            $query->where('nama_vendor', 'like', '%' . $request->cari . '%'); 
+        } 
+        if ($request->filled('kategori')) { 
+            $query->where('kategori', $request->kategori); 
+        } 
+        if ($request->filled('status')) { 
+            $query->where('status', $request->status); 
+        } 
+  
+        $data = $query->get()->map(fn ($v) => $this->ringkas($v)); 
+  
+        return response()->json([ 
             'status' => true, 
             'pesan'  => 'Daftar vendor berhasil diambil', 
             'jumlah' => $data->count(), 
@@ -29,13 +58,23 @@ class VendorApiController extends Controller
     // GET /api/vendor/{id} 
     public function show($id) 
     { 
+        // id harus berupa angka bulat positif 
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']); 
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'ID harus berupa angka', 
+                'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
         $v = Vendor::with(['kontrak'])->find($id); 
   
         if (! $v) { 
             return response()->json([ 
                 'status' => false, 
                 'pesan'  => 'Vendor dengan ID ' . $id . ' tidak ditemukan', 
-                'data'   => null, 
+ 'data'   => null, 
             ], 404); 
         } 
   
