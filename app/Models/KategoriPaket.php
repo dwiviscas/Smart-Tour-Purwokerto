@@ -1,12 +1,18 @@
 <?php
-
-/**
- * [BE] Anggota 2 - Model KategoriPaket
- *
- * Tabel      : kategori_paket
- * Wajib isi  : protected $table = 'kategori_paket';
- * Timestamps : tidak ada -> wajib: public $timestamps = false;
- * Relasi     : hasMany PaketWisata
- *
- * Kolom lengkap: lihat CREATE TABLE kategori_paket di database/smart_tour_db.sql
- */
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 2 - Model KategoriPaket (tabel: kategori_paket) - Pantai, Gunung, dll */
+class KategoriPaket extends Model
+{
+    protected $table = 'kategori_paket';
+    public $timestamps = false;
+ 
+    protected $fillable = ['nama'];
+ 
+    public function paket()
+    {
+        return $this->hasMany(PaketWisata::class, 'kategori_id');
+    }
+}
