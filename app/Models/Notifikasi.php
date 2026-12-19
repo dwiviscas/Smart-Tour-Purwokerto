@@ -1,12 +1,19 @@
 <?php
-
-/**
- * [BE] Anggota 1 - Model Notifikasi
- *
- * Tabel      : notifikasi
- * Wajib isi  : protected $table = 'notifikasi';
- * Timestamps : hanya created_at -> wajib: const UPDATED_AT = null;
- * Relasi     : belongsTo User
- *
- * Kolom lengkap: lihat CREATE TABLE notifikasi di database/smart_tour_db.sql
- */
+ 
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 1 - Model Notifikasi (tabel: notifikasi) */
+class Notifikasi extends Model
+{
+    protected $table = 'notifikasi';
+    const UPDATED_AT = null;
+ 
+    protected $fillable = ['user_id', 'judul', 'pesan', 'tipe', 'link', 'dibaca'];
+ 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}

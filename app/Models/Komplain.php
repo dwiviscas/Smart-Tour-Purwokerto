@@ -1,12 +1,35 @@
 <?php
 
-/**
- * [BE] Anggota 3 - Model Komplain
- *
- * Tabel      : komplain
- * Wajib isi  : protected $table = 'komplain';
- * Timestamps : created_at + updated_at -> biarkan default Laravel
- * Relasi     : belongsTo Reservasi, JadwalTour, LaporanLapangan; hasMany Sanksi
- *
- * Kolom lengkap: lihat CREATE TABLE komplain di database/smart_tour_db.sql
- */
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Komplain extends Model
+{
+    protected $table = 'komplain';
+
+    protected $fillable = [
+        'no_tiket', 'reservasi_id', 'jadwal_id', 'laporan_id', 'pelapor', 'kategori', 'deskripsi',
+        'pelanggaran_sop', 'tindak_lanjut', 'status', 'dicatat_oleh',
+    ];
+
+    public function reservasi()
+    {
+        return $this->belongsTo(Reservasi::class, 'reservasi_id');
+    }
+
+    public function jadwal()
+    {
+        return $this->belongsTo(JadwalTour::class, 'jadwal_id');
+    }
+
+    public function laporan()
+    {
+        return $this->belongsTo(LaporanLapangan::class, 'laporan_id');
+    }
+
+    public function sanksi()
+    {
+        return $this->hasMany(Sanksi::class, 'komplain_id');
+    }
+}

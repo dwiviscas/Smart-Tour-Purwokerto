@@ -1,12 +1,19 @@
 <?php
-
-/**
- * [BE] Anggota 1 - Model Masukan
- *
- * Tabel      : masukan
- * Wajib isi  : protected $table = 'masukan';
- * Timestamps : hanya created_at -> wajib: const UPDATED_AT = null;
- * Relasi     : belongsTo User
- *
- * Kolom lengkap: lihat CREATE TABLE masukan di database/smart_tour_db.sql
- */
+ 
+namespace App\Models;
+ 
+use Illuminate\Database\Eloquent\Model;
+ 
+/** [BE] Anggota 1 - Model Masukan (tabel: masukan) - menu "Bantuan dan masukan" */
+class Masukan extends Model
+{
+    protected $table = 'masukan';
+    const UPDATED_AT = null;
+ 
+    protected $fillable = ['user_id', 'jenis', 'isi', 'status'];
+ 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}
