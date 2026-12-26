@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET /api/pegawai        -> daftar pegawai
  *   GET /api/pegawai/{id}   -> detail satu pegawai
  *   Contoh filter: /api/pegawai?role=tour_leader
+ *   Contoh halaman: /api/pegawai?per_halaman=5&halaman=2
  */
 class PegawaiApiController extends Controller
 {
@@ -22,6 +23,8 @@ class PegawaiApiController extends Controller
         $validator = Validator::make($request->all(), [
             'cari' => 'nullable|string|max:100',
             'role' => 'nullable|in:pimpinan,admin,tour_leader,tim_medis,driver,media',
+            'per_halaman' => 'nullable|integer|min:1|max:50',
+            'halaman'     => 'nullable|integer|min:1',
         ]);
  
         if ($validator->fails()) {
@@ -42,13 +45,21 @@ class PegawaiApiController extends Controller
             $query->whereHas('user', fn ($q) => $q->where('role', $request->role));
         }
  
-        $data = $query->get()->map(fn ($p) => $this->ringkas($p));
+        // 3. Bagi per halaman (default 10 data per halaman)
+        $hasil = $query->paginate((int) $request->input('per_halaman', 10), ['*'], 'halaman');
+        $data  = collect($hasil->items())->map(fn ($p) => $this->ringkas($p));
  
         return response()->json([
-            'status' => true,
-            'pesan'  => 'Daftar pegawai berhasil diambil',
-            'jumlah' => $data->count(),
-            'data'   => $data,
+            'status'  => true,
+            'pesan'   => 'Daftar pegawai berhasil diambil',
+            'jumlah'  => $data->count(),
+            'halaman' => [
+                'sekarang'    => $hasil->currentPage(),
+                'terakhir'    => $hasil->lastPage(),
+                'per_halaman' => $hasil->perPage(),
+                'total_data'  => $hasil->total(),
+            ],
+            'data'    => $data,
         ]);
     }
  
