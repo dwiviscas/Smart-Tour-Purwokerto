@@ -1,4 +1,4 @@
-<?php
+<?php 
   
 namespace App\Http\Controllers\Api; 
   
@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET /api/keuangan           -> pendapatan, pengeluaran, laba per bulan 
  *   GET /api/keuangan/{bulan}   -> satu bulan, contoh /api/keuangan/2026-12 
  *   Contoh filter: /api/keuangan?tahun=2026 
+ *   Contoh halaman: /api/keuangan?per_halaman=6&halaman=1 
  */ 
 class KeuanganApiController extends Controller 
 { 
@@ -20,6 +21,8 @@ class KeuanganApiController extends Controller
     { 
         $validator = Validator::make($request->all(), [ 
             'tahun' => 'nullable|digits:4', 
+            'per_halaman' => 'nullable|integer|min:1|max:50', 
+            'halaman'     => 'nullable|integer|min:1', 
         ]); 
   
         if ($validator->fails()) { 
@@ -33,21 +36,31 @@ class KeuanganApiController extends Controller
         $query = DB::table('v_keuangan_bulanan')->orderBy('bulan'); 
   
         if ($request->filled('tahun')) { 
-            $query->where('bulan', 'like', $request->tahun . '-%'); 
+   $query->where('bulan', 'like', $request->tahun . '-%'); 
         } 
   
-        $data = $query->get()->map(fn ($b) => $this->ringkas($b)); 
+        // Total dihitung dari SEMUA bulan (bukan hanya halaman ini) 
+        $semua = (clone $query)->get(); 
+  
+        $hasil = $query->paginate((int) $request->input('per_halaman', 12), ['*'], 'halaman'); 
+        $data  = collect($hasil->items())->map(fn ($b) => $this->ringkas($b)); 
   
         return response()->json([ 
-            'status' => true, 
-            'pesan'  => 'Ringkasan keuangan bulanan berhasil diambil', 
-            'jumlah' => $data->count(), 
-            'total'  => [ 
-                'pendapatan'  => $data->sum('pendapatan'), 
-                'pengeluaran' => $data->sum('pengeluaran'), 
-                'laba_bersih' => $data->sum('laba_bersih'), 
+            'status'  => true, 
+            'pesan'   => 'Ringkasan keuangan bulanan berhasil diambil', 
+            'jumlah'  => $data->count(), 
+            'total'   => [ 
+                'pendapatan'  => (int) $semua->sum('pendapatan'), 
+                'pengeluaran' => (int) $semua->sum('pengeluaran'), 
+                'laba_bersih' => (int) $semua->sum('laba_bersih'), 
             ], 
-            'data'   => $data, 
+            'halaman' => [ 
+                'sekarang'    => $hasil->currentPage(), 
+                'terakhir'    => $hasil->lastPage(), 
+                'per_halaman' => $hasil->perPage(), 
+                'total_data'  => $hasil->total(), 
+            ], 
+            'data'    => $data, 
         ]); 
     } 
   
@@ -72,7 +85,7 @@ class KeuanganApiController extends Controller
                 'pesan'  => 'Belum ada transaksi pada bulan ' . $bulan, 
                 'data'   => null, 
             ], 404); 
- } 
+        } 
   
         return response()->json([ 
             'status' => true, 
