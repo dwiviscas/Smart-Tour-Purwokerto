@@ -5,18 +5,43 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller; 
 use App\Models\PengeluaranOperasional; 
 use Illuminate\Http\Request; 
+use Illuminate\Support\Facades\Validator; 
   
 /** 
- * [API] Anggota 1 - REST API Pengeluaran Operasional (hanya membaca data, mengembalikan JSON)
- * *   GET /api/pengeluaran        -> daftar pengeluaran operasional 
+ * [API] Anggota 1 - REST API Pengeluaran Operasional (hanya membaca data, mengembalikan JSON) 
+ *   GET /api/pengeluaran        -> daftar pengeluaran operasional 
  *   GET /api/pengeluaran/{id}   -> detail satu pengeluaran 
+ *   Contoh filter: /api/pengeluaran?kategori=promosi&bulan=2026-12 
  */ 
 class PengeluaranApiController extends Controller 
 { 
     // GET /api/pengeluaran 
     public function index(Request $request) 
     { 
+        // 1. Validasi parameter filter (server-side) 
+        $validator = Validator::make($request->all(), [ 
+            'kategori' => 'nullable|in:honor_personel,perlengkapan,promosi,operasional_kantor,lainnya', 
+            'bulan'    => 'nullable|date_format:Y-m', 
+        ]); 
+  
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'Parameter tidak valid', 
+                'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
+        // 2. Ambil data + terapkan filter 
         $query = PengeluaranOperasional::with(['jadwal.paket'])->orderByDesc('tanggal'); 
+  
+        if ($request->filled('kategori')) { 
+            $query->where('kategori', $request->kategori); 
+        } 
+        if ($request->filled('bulan')) { 
+            // contoh: ?bulan=2026-12 -> semua pengeluaran bulan Desember 2026 
+            $query->where('tanggal', 'like', $request->bulan . '%'); 
+        } 
   
         $data = $query->get()->map(fn ($p) => $this->ringkas($p)); 
   
@@ -31,6 +56,16 @@ class PengeluaranApiController extends Controller
     // GET /api/pengeluaran/{id} 
     public function show($id) 
     { 
+        // id harus berupa angka bulat positif 
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']); 
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'ID harus berupa angka', 
+ 'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
         $p = PengeluaranOperasional::with(['jadwal.paket'])->find($id); 
   
         if (! $p) { 
