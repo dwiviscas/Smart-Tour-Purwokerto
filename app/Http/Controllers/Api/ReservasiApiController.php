@@ -5,12 +5,42 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Reservasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ReservasiApiController extends Controller
 {
     public function index(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'cari' => 'nullable|string|max:100',
+            'status_reservasi' => 'nullable|in:menunggu_konfirmasi,dikonfirmasi,berlangsung,selesai,dibatalkan',
+            'status_pembayaran' => 'nullable|in:menunggu_dp,dp_diterima,lunas,terlambat,refund',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'pesan' => 'Parameter tidak valid',
+                'error' => $validator->errors(),
+            ], 422);
+        }
+
         $query = Reservasi::with(['jadwal.paket'])->latest();
+
+        if ($request->filled('cari')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('kode_booking', 'like', '%' . $request->cari . '%')
+                    ->orWhere('nama_pemesan', 'like', '%' . $request->cari . '%');
+            });
+        }
+
+        if ($request->filled('status_reservasi')) {
+            $query->where('status_reservasi', $request->status_reservasi);
+        }
+
+        if ($request->filled('status_pembayaran')) {
+            $query->where('status_pembayaran', $request->status_pembayaran);
+        }
 
         $data = $query->get()->map(fn ($r) => $this->ringkas($r));
 
@@ -24,6 +54,19 @@ class ReservasiApiController extends Controller
 
     public function show($id)
     {
+        $validator = Validator::make(
+            ['id' => $id],
+            ['id' => 'integer|min:1']
+        );
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'pesan' => 'ID harus berupa angka',
+                'error' => $validator->errors(),
+            ], 422);
+        }
+
         $r = Reservasi::with(['jadwal.paket', 'pembayaran'])->find($id);
 
         if (! $r) {
