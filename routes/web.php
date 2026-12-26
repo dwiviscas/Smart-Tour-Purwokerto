@@ -1,117 +1,40 @@
-<?php
-
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\KeuanganController;
-use App\Http\Controllers\Admin\PengaturanController;
-use App\Http\Controllers\Admin\InquiryController;
-use App\Http\Controllers\Admin\BiayaController;
-use App\Http\Controllers\Admin\PaketController;
-use App\Http\Controllers\Admin\VendorController;
-use App\Http\Controllers\Admin\ReservasiController;
-use App\Http\Controllers\Admin\SuratOrderController;
-use App\Http\Controllers\Admin\PembayaranController;
-use App\Http\Controllers\Admin\KomplainController;
-use App\Http\Controllers\Admin\JadwalController;
-use App\Http\Controllers\Admin\PenugasanController;
-use App\Http\Controllers\Admin\PegawaiController;
-use App\Http\Controllers\Lapangan\TugasController;
-use App\Http\Controllers\Lapangan\LaporanController;
-
-Route::get('/', [LoginController::class, 'arahkan'])->name('beranda');
-
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'form'])->name('login');
-    Route::post('/login', [LoginController::class, 'proses'])->name('login.proses');
-});
-
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
-
-Route::prefix('admin')->name('admin.')->middleware('role:admin,pimpinan')->group(function () {
-
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
-    Route::post('/keuangan/pengeluaran', [KeuanganController::class, 'simpanPengeluaran'])->name('pengeluaran.store');
-    Route::put('/keuangan/pengeluaran/{id}', [KeuanganController::class, 'ubahPengeluaran'])->name('pengeluaran.update');
-    Route::delete('/keuangan/pengeluaran/{id}', [KeuanganController::class, 'hapusPengeluaran'])->name('pengeluaran.destroy');
-    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
-    Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
-
-    Route::get('/inquiry', [InquiryController::class, 'index'])->name('inquiry.index');
-    Route::get('/inquiry/create', [InquiryController::class, 'create'])->name('inquiry.create');
-    Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
-    Route::get('/inquiry/{id}', [InquiryController::class, 'show'])->name('inquiry.show');
-    Route::get('/inquiry/{id}/edit', [InquiryController::class, 'edit'])->name('inquiry.edit');
-    Route::put('/inquiry/{id}', [InquiryController::class, 'update'])->name('inquiry.update');
-    Route::patch('/inquiry/{id}/status', [InquiryController::class, 'status'])->name('inquiry.status');
-
-    Route::get('/inquiry/{id}/biaya', [BiayaController::class, 'create'])->name('biaya.create');
-    Route::post('/inquiry/{id}/biaya', [BiayaController::class, 'store'])->name('biaya.store');
-    Route::patch('/biaya/{id}/setujui', [BiayaController::class, 'setujui'])->name('biaya.setujui')->middleware('role:pimpinan');
-    Route::patch('/biaya/{id}/tolak', [BiayaController::class, 'tolak'])->name('biaya.tolak')->middleware('role:pimpinan');
-
-    Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
-    Route::post('/paket', [PaketController::class, 'store'])->name('paket.store');
-    Route::get('/paket/{id}', [PaketController::class, 'show'])->name('paket.show');
-    Route::put('/paket/{id}', [PaketController::class, 'update'])->name('paket.update');
-    Route::delete('/paket/{id}', [PaketController::class, 'destroy'])->name('paket.destroy');
-    Route::post('/paket/{id}/itinerary', [PaketController::class, 'tambahItinerary'])->name('itinerary.store');
-    Route::delete('/itinerary/{id}', [PaketController::class, 'hapusItinerary'])->name('itinerary.destroy');
-
-    Route::get('/vendor', [VendorController::class, 'index'])->name('vendor.index');
-    Route::post('/vendor', [VendorController::class, 'store'])->name('vendor.store');
-    Route::put('/vendor/{id}', [VendorController::class, 'update'])->name('vendor.update');
-    Route::delete('/vendor/{id}', [VendorController::class, 'destroy'])->name('vendor.destroy');
-    Route::post('/vendor/{id}/kontrak', [VendorController::class, 'simpanKontrak'])->name('kontrak.store');
-
-    Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
-    Route::post('/reservasi', [ReservasiController::class, 'store'])->name('reservasi.store');
-    Route::get('/reservasi/{id}', [ReservasiController::class, 'show'])->name('reservasi.show');
-    Route::patch('/reservasi/{id}/konfirmasi', [ReservasiController::class, 'konfirmasi'])->name('reservasi.konfirmasi');
-    Route::patch('/reservasi/{id}/batal', [ReservasiController::class, 'batal'])->name('reservasi.batal');
-    Route::get('/reservasi/{id}/struk', [ReservasiController::class, 'struk'])->name('reservasi.struk');
-
-    Route::post('/reservasi/{id}/surat-order', [SuratOrderController::class, 'store'])->name('so.store');
-    Route::get('/surat-order/{id}/cetak', [SuratOrderController::class, 'cetak'])->name('so.cetak');
-
-    Route::post('/reservasi/{id}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
-    Route::patch('/pembayaran/{id}/verifikasi', [PembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');
-    Route::post('/pembayaran/cek-pelunasan', [PembayaranController::class, 'cekPelunasan'])->name('pembayaran.cek');
-
-    Route::get('/komplain', [KomplainController::class, 'index'])->name('komplain.index');
-    Route::post('/komplain', [KomplainController::class, 'store'])->name('komplain.store');
-    Route::get('/komplain/{id}', [KomplainController::class, 'show'])->name('komplain.show');
-    Route::patch('/komplain/{id}', [KomplainController::class, 'update'])->name('komplain.update');
-    Route::delete('/komplain/{id}', [KomplainController::class, 'destroy'])->name('komplain.destroy');
-    Route::post('/komplain/{id}/sanksi', [KomplainController::class, 'sanksi'])->name('sanksi.store')->middleware('role:pimpinan');
-    Route::post('/jadwal/{id}/evaluasi', [KomplainController::class, 'evaluasi'])->name('evaluasi.store');
-
-    Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
-    Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
-    Route::get('/jadwal/{id}', [JadwalController::class, 'show'])->name('jadwal.show');
-    Route::patch('/jadwal/{id}/status', [JadwalController::class, 'ubahStatus'])->name('jadwal.status');
-    Route::post('/jadwal/{id}/checklist', [JadwalController::class, 'buatChecklist'])->name('checklist.buat');
-    Route::patch('/checklist/{id}', [JadwalController::class, 'ubahChecklist'])->name('checklist.update');
-    Route::post('/jadwal/{id}/vendor', [JadwalController::class, 'tambahVendor'])->name('jadwal-vendor.store');
-    Route::post('/jadwal-vendor/{id}/bayar', [JadwalController::class, 'bayarVendor'])->name('pembayaran-vendor.store');
-
-    Route::post('/penugasan', [PenugasanController::class, 'store'])->name('penugasan.store');
-    Route::delete('/penugasan/{id}', [PenugasanController::class, 'destroy'])->name('penugasan.destroy');
-
-    Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai.index');
-    Route::post('/pegawai', [PegawaiController::class, 'store'])->name('pegawai.store');
-    Route::get('/pegawai/{id}', [PegawaiController::class, 'show'])->name('pegawai.show');
-    Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
-    Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
-});
-
-Route::prefix('lapangan')->name('lapangan.')->middleware('role:tour_leader,tim_medis')->group(function () {
-    Route::get('/tugas', [TugasController::class, 'index'])->name('tugas');
-    Route::patch('/penugasan/{id}/konfirmasi', [TugasController::class, 'konfirmasi'])->name('penugasan.konfirmasi');
-    Route::get('/jadwal/{id}', [TugasController::class, 'show'])->name('jadwal');
-    Route::patch('/checklist/{id}', [TugasController::class, 'checklist'])->name('checklist');
-    Route::post('/jadwal/{id}/laporan', [LaporanController::class, 'store'])->name('laporan.store');
-    Route::post('/jadwal/{id}/komplain', [LaporanController::class, 'komplain'])->name('komplain.store');
-});
+<?php 
+  
+use App\Http\Controllers\Api\JadwalApiController; 
+use App\Http\Controllers\Api\KeuanganApiController; 
+use App\Http\Controllers\Api\KomplainApiController; 
+use App\Http\Controllers\Api\PaketApiController; 
+use App\Http\Controllers\Api\PegawaiApiController; 
+use App\Http\Controllers\Api\PengeluaranApiController; 
+use App\Http\Controllers\Api\ReservasiApiController; 
+use App\Http\Controllers\Api\VendorApiController; 
+use Illuminate\Support\Facades\Route; 
+  
+/* 
+| [API] routes/api.php - Anggota 1 menulis file ini SEKALI untuk semua anggota. 
+| Semua alamat di file ini otomatis diawali /api, contoh: /api/paket 
+| Hanya GET (membaca data) dan semua jawabannya berbentuk JSON. 
+*/ 
+  
+// ===== Anggota 1 ===== 
+Route::get('/pengeluaran', [PengeluaranApiController::class, 'index'])->name('api.pengeluaran.index'); 
+Route::get('/pengeluaran/{id}', [PengeluaranApiController::class, 'show'])->name('api.pengeluaran.show'); 
+Route::get('/keuangan', [KeuanganApiController::class, 'index'])->name('api.keuangan.index'); 
+Route::get('/keuangan/{bulan}', [KeuanganApiController::class, 'show'])->name('api.keuangan.show'); 
+  
+// ===== Anggota 2 ===== 
+Route::get('/paket', [PaketApiController::class, 'index'])->name('api.paket.index'); 
+Route::get('/paket/{id}', [PaketApiController::class, 'show'])->name('api.paket.show'); 
+Route::get('/vendor', [VendorApiController::class, 'index'])->name('api.vendor.index'); 
+Route::get('/vendor/{id}', [VendorApiController::class, 'show'])->name('api.vendor.show'); 
+  
+// ===== Anggota 3 ===== 
+Route::get('/komplain', [KomplainApiController::class, 'index'])->name('api.komplain.index'); 
+Route::get('/komplain/{id}', [KomplainApiController::class, 'show'])->name('api.komplain.show'); 
+Route::get('/reservasi', [ReservasiApiController::class, 'index'])->name('api.reservasi.index'); 
+Route::get('/reservasi/{id}', [ReservasiApiController::class, 'show'])->name('api.reservasi.show'); 
+// ===== Anggota 4 ===== 
+Route::get('/pegawai', [PegawaiApiController::class, 'index'])->name('api.pegawai.index'); 
+Route::get('/pegawai/{id}', [PegawaiApiController::class, 'show'])->name('api.pegawai.show'); 
+Route::get('/jadwal', [JadwalApiController::class, 'index'])->name('api.jadwal.index'); 
+Route::get('/jadwal/{id}', [JadwalApiController::class, 'show'])->name('api.jadwal.show'); 
