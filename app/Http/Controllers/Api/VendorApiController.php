@@ -1,7 +1,6 @@
 <?php 
   
 namespace App\Http\Controllers\Api; 
-  
 use App\Http\Controllers\Controller; 
 use App\Models\Vendor; 
 use Illuminate\Http\Request; 
@@ -26,7 +25,7 @@ class VendorApiController extends Controller
             'status'   => 'nullable|in:aktif,nonaktif', 
             'per_halaman' => 'nullable|integer|min:1|max:50', 
             'halaman'     => 'nullable|integer|min:1', 
-        ]); 
+        ], $this->pesanValidasi()); 
   
         if ($validator->fails()) { 
             return response()->json([ 
@@ -71,19 +70,19 @@ class VendorApiController extends Controller
     public function show($id) 
     { 
         // id harus berupa angka bulat positif 
-        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']); 
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1'], $this->pesanValidasi()); 
         if ($validator->fails()) { 
             return response()->json([ 
                 'status' => false, 
                 'pesan'  => 'ID harus berupa angka', 
                 'error'  => $validator->errors(), 
-            ], 422); 
+ ], 422); 
         } 
   
         $v = Vendor::with(['kontrak'])->find($id); 
   
         if (! $v) { 
-  return response()->json([ 
+            return response()->json([ 
                 'status' => false, 
                 'pesan'  => 'Vendor dengan ID ' . $id . ' tidak ditemukan', 
                 'data'   => null, 
@@ -117,6 +116,20 @@ class VendorApiController extends Controller
             'no_hp'         => $v->no_hp, 
             'kapasitas'     => $v->kapasitas, 
             'status'        => $v->status, 
+        ]; 
+    } 
+  
+    // Pesan error validasi dalam bahasa Indonesia 
+    private function pesanValidasi() 
+    { 
+        return [ 
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values', 
+            'integer'     => ':attribute harus berupa angka bulat', 
+            'string'      => ':attribute harus berupa teks', 
+            'min'         => ':attribute minimal :min', 
+            'max'         => ':attribute maksimal :max', 
+            'date_format' => ':attribute harus berformat :format', 
+            'digits'      => ':attribute harus terdiri dari :digits angka', 
         ]; 
     } 
 } 
