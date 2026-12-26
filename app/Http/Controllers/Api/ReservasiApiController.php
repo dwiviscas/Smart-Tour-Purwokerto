@@ -15,6 +15,8 @@ class ReservasiApiController extends Controller
             'cari' => 'nullable|string|max:100',
             'status_reservasi' => 'nullable|in:menunggu_konfirmasi,dikonfirmasi,berlangsung,selesai,dibatalkan',
             'status_pembayaran' => 'nullable|in:menunggu_dp,dp_diterima,lunas,terlambat,refund',
+            'per_halaman' => 'nullable|integer|min:1|max:50',
+            'halaman' => 'nullable|integer|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -42,12 +44,24 @@ class ReservasiApiController extends Controller
             $query->where('status_pembayaran', $request->status_pembayaran);
         }
 
-        $data = $query->get()->map(fn ($r) => $this->ringkas($r));
+        $hasil = $query->paginate(
+            (int) $request->input('per_halaman', 10),
+            ['*'],
+            'halaman'
+        );
+
+        $data = collect($hasil->items())->map(fn ($r) => $this->ringkas($r));
 
         return response()->json([
             'status' => true,
             'pesan' => 'Daftar reservasi berhasil diambil',
             'jumlah' => $data->count(),
+            'halaman' => [
+                'sekarang' => $hasil->currentPage(),
+                'terakhir' => $hasil->lastPage(),
+                'per_halaman' => $hasil->perPage(),
+                'total_data' => $hasil->total(),
+            ],
             'data' => $data,
         ]);
     }
