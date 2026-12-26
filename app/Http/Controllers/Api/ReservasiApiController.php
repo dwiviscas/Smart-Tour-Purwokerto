@@ -17,7 +17,7 @@ class ReservasiApiController extends Controller
             'status_pembayaran' => 'nullable|in:menunggu_dp,dp_diterima,lunas,terlambat,refund',
             'per_halaman' => 'nullable|integer|min:1|max:50',
             'halaman' => 'nullable|integer|min:1',
-        ]);
+        ], $this->pesanValidasi());
 
         if ($validator->fails()) {
             return response()->json([
@@ -70,7 +70,8 @@ class ReservasiApiController extends Controller
     {
         $validator = Validator::make(
             ['id' => $id],
-            ['id' => 'integer|min:1']
+            ['id' => 'integer|min:1'],
+            $this->pesanValidasi()
         );
 
         if ($validator->fails()) {
@@ -116,6 +117,19 @@ class ReservasiApiController extends Controller
             'total_bayar' => (int) $r->total_bayar,
             'status_reservasi' => $r->status_reservasi,
             'status_pembayaran' => $r->status_pembayaran,
+        ];
+    }
+
+    private function pesanValidasi()
+    {
+        return [
+            'in' => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values',
+            'integer' => ':attribute harus berupa angka bulat',
+            'string' => ':attribute harus berupa teks',
+            'min' => ':attribute minimal :min',
+            'max' => ':attribute maksimal :max',
+            'date_format' => ':attribute harus berformat :format',
+            'digits' => ':attribute harus terdiri dari :digits angka',
         ];
     }
 }
