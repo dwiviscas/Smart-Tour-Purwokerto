@@ -25,7 +25,7 @@ class PegawaiApiController extends Controller
             'role' => 'nullable|in:pimpinan,admin,tour_leader,tim_medis,driver,media',
             'per_halaman' => 'nullable|integer|min:1|max:50',
             'halaman'     => 'nullable|integer|min:1',
-        ]);
+        ], $this->pesanValidasi());
  
         if ($validator->fails()) {
             return response()->json([
@@ -67,7 +67,7 @@ class PegawaiApiController extends Controller
     public function show($id)
     {
         // id harus berupa angka bulat positif
-        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']);
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1'], $this->pesanValidasi());
         if ($validator->fails()) {
             return response()->json([
                 'status' => false,
@@ -110,6 +110,20 @@ class PegawaiApiController extends Controller
             'status_kerja' => $p->status_kerja,
             'rating'       => (float) $p->rating,
             'status_akun'  => $p->user?->status,
+        ];
+    }
+ 
+    // Pesan error validasi dalam bahasa Indonesia
+    private function pesanValidasi()
+    {
+        return [
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values',
+            'integer'     => ':attribute harus berupa angka bulat',
+            'string'      => ':attribute harus berupa teks',
+            'min'         => ':attribute minimal :min',
+            'max'         => ':attribute maksimal :max',
+            'date_format' => ':attribute harus berformat :format',
+            'digits'      => ':attribute harus terdiri dari :digits angka',
         ];
     }
 }
