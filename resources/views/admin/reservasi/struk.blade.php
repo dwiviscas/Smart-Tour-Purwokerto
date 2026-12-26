@@ -1,4 +1,3 @@
-
 @php $rp = fn ($angka) => 'Rp ' . number_format($angka, 0, ',', '.'); @endphp
 <!DOCTYPE html>
 <html lang="id">

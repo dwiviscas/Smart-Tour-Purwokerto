@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 @section('title', 'Reservasi #' . $reservasi->kode_booking)
 @section('judul', 'Detail Reservasi #' . $reservasi->kode_booking)

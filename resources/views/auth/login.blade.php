@@ -228,53 +228,7 @@
             margin-top: 6px;
         }
 
-        /* RESPONSIVE */
-        /* @media(max-width: 850px) {
-            .container {
-                flex-direction: column;
-            }
-
-            .left, .right {
-                width: 100%;
-            }
-
-            .left {
-                min-height: 380px;
-                padding: 45px 8%;
-            }
-
-            .logo {
-                margin-bottom: 35px;
-            }
-
-            .welcome {
-                font-size: 30px;
-            }
-
-            .brand {
-                font-size: 43px;
-            }
-
-            .features {
-                margin-top: 25px;
-            }
-
-            .right {
-                padding: 35px 20px;
-            }
-
-            .login-card {
-                padding: 35px 25px;
-            }
-        }
-
-        @media(max-width: 400px) {
-            .options {
-                align-items: flex-start;
-                gap: 10px;
-                flex-direction: column;
-            }
-        } */
+       
 </style>
 </head>
 
