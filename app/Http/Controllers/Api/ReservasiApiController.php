@@ -7,12 +7,7 @@ use App\Models\Reservasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-/**
- * [API] Anggota 3 - REST API Reservasi (hanya membaca data, mengembalikan JSON)
- * GET /api/reservasi        -> daftar reservasi
- * GET /api/reservasi/{id}   -> detail satu reservasi
- * Contoh filter: /api/reservasi?status_pembayaran=dp_diterima
- */
+
 class ReservasiApiController extends Controller
 {
     // GET /api/reservasi
@@ -92,7 +87,7 @@ class ReservasiApiController extends Controller
         ]);
     }
 
-    // Mengubah satu baris data menjadi array yang rapi untuk JSON
+    
     private function ringkas($r)
     {
         return [
