@@ -17,7 +17,7 @@ class KomplainApiController extends Controller
             'kategori' => 'nullable|in:pelayanan,transportasi,hotel,konsumsi,jadwal,lainnya',
             'per_halaman' => 'nullable|integer|min:1|max:50',
             'halaman' => 'nullable|integer|min:1',
-        ]);
+        ], $this->pesanValidasi());
 
         if ($validator->fails()) {
             return response()->json([
@@ -70,7 +70,8 @@ class KomplainApiController extends Controller
     {
         $validator = Validator::make(
             ['id' => $id],
-            ['id' => 'integer|min:1']
+            ['id' => 'integer|min:1'],
+            $this->pesanValidasi()
         );
 
         if ($validator->fails()) {
@@ -118,6 +119,19 @@ class KomplainApiController extends Controller
             'kode_booking' => $k->reservasi?->kode_booking,
             'pelanggaran_sop' => (bool) $k->pelanggaran_sop,
             'status' => $k->status,
+        ];
+    }
+
+    private function pesanValidasi()
+    {
+        return [
+            'in' => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values',
+            'integer' => ':attribute harus berupa angka bulat',
+            'string' => ':attribute harus berupa teks',
+            'min' => ':attribute minimal :min',
+            'max' => ':attribute maksimal :max',
+            'date_format' => ':attribute harus berformat :format',
+            'digits' => ':attribute harus terdiri dari :digits angka',
         ];
     }
 }
