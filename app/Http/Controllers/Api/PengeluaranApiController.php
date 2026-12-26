@@ -24,8 +24,8 @@ class PengeluaranApiController extends Controller
             'kategori' => 'nullable|in:honor_personel,perlengkapan,promosi,operasional_kantor,lainnya', 
             'bulan'    => 'nullable|date_format:Y-m', 
             'per_halaman' => 'nullable|integer|min:1|max:50', 
- 'halaman'     => 'nullable|integer|min:1', 
-        ]); 
+            'halaman'     => 'nullable|integer|min:1', 
+        ], $this->pesanValidasi()); 
   
         if ($validator->fails()) { 
             return response()->json([ 
@@ -52,7 +52,7 @@ class PengeluaranApiController extends Controller
   
         return response()->json([ 
             'status'  => true, 
-            'pesan'   => 'Daftar pengeluaran operasional berhasil diambil', 
+ 'pesan'   => 'Daftar pengeluaran operasional berhasil diambil', 
             'jumlah'  => $data->count(), 
             'halaman' => [ 
                 'sekarang'    => $hasil->currentPage(), 
@@ -68,7 +68,7 @@ class PengeluaranApiController extends Controller
     public function show($id) 
     { 
         // id harus berupa angka bulat positif 
-        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']); 
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1'], $this->pesanValidasi()); 
         if ($validator->fails()) { 
             return response()->json([ 
                 'status' => false, 
@@ -98,7 +98,7 @@ class PengeluaranApiController extends Controller
     } 
   
     // Mengubah satu baris data menjadi array yang rapi untuk JSON 
-  private function ringkas($p) 
+    private function ringkas($p) 
     { 
         return [ 
             'id'         => $p->id, 
@@ -107,6 +107,20 @@ class PengeluaranApiController extends Controller
             'keterangan' => $p->keterangan, 
             'jumlah'     => (int) $p->jumlah, 
             'jadwal'     => $p->jadwal?->paket?->nama_paket, 
+        ]; 
+    } 
+  
+    // Pesan error validasi dalam bahasa Indonesia 
+    private function pesanValidasi() 
+    { 
+        return [ 
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values', 
+            'integer'     => ':attribute harus berupa angka bulat', 
+            'string'      => ':attribute harus berupa teks', 
+            'min'         => ':attribute minimal :min', 
+            'max'         => ':attribute maksimal :max', 
+            'date_format' => ':attribute harus berformat :format', 
+            'digits'      => ':attribute harus terdiri dari :digits angka', 
         ]; 
     } 
 } 
