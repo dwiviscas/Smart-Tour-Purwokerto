@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET /api/jadwal        -> daftar jadwal tour
  *   GET /api/jadwal/{id}   -> detail satu jadwal tour
  *   Contoh filter: /api/jadwal?status=akan_datang
+ *   Contoh halaman: /api/jadwal?per_halaman=5&halaman=2
  */
 class JadwalApiController extends Controller
 {
@@ -22,6 +23,8 @@ class JadwalApiController extends Controller
         $validator = Validator::make($request->all(), [
             'status' => 'nullable|in:akan_datang,siap_berangkat,berlangsung,selesai,dibatalkan',
             'dari'   => 'nullable|date_format:Y-m-d',
+            'per_halaman' => 'nullable|integer|min:1|max:50',
+            'halaman'     => 'nullable|integer|min:1',
         ]);
  
         if ($validator->fails()) {
@@ -43,13 +46,21 @@ class JadwalApiController extends Controller
             $query->where('tanggal_berangkat', '>=', $request->dari);
         }
  
-        $data = $query->get()->map(fn ($j) => $this->ringkas($j));
+        // 3. Bagi per halaman (default 10 data per halaman)
+        $hasil = $query->paginate((int) $request->input('per_halaman', 10), ['*'], 'halaman');
+        $data  = collect($hasil->items())->map(fn ($j) => $this->ringkas($j));
  
         return response()->json([
-            'status' => true,
-            'pesan'  => 'Daftar jadwal tour berhasil diambil',
-            'jumlah' => $data->count(),
-            'data'   => $data,
+            'status'  => true,
+            'pesan'   => 'Daftar jadwal tour berhasil diambil',
+            'jumlah'  => $data->count(),
+            'halaman' => [
+                'sekarang'    => $hasil->currentPage(),
+                'terakhir'    => $hasil->lastPage(),
+                'per_halaman' => $hasil->perPage(),
+                'total_data'  => $hasil->total(),
+            ],
+            'data'    => $data,
         ]);
     }
  
