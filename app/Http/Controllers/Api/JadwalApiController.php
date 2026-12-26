@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 /**
  * [API] Anggota 4 - REST API Jadwal Tour (Operasional) (hanya membaca data, mengembalikan JSON)
  *   GET /api/jadwal        -> daftar jadwal tour
+ *   GET /api/jadwal/{id}   -> detail satu jadwal tour
  */
 class JadwalApiController extends Controller
 {
@@ -24,6 +25,33 @@ class JadwalApiController extends Controller
             'pesan'  => 'Daftar jadwal tour berhasil diambil',
             'jumlah' => $data->count(),
             'data'   => $data,
+        ]);
+    }
+ 
+    // GET /api/jadwal/{id}
+    public function show($id)
+    {
+        $j = JadwalTour::with(['paket', 'penugasan.user', 'checklist'])->find($id);
+ 
+        if (! $j) {
+            return response()->json([
+                'status' => false,
+                'pesan'  => 'Jadwal tour dengan ID ' . $id . ' tidak ditemukan',
+                'data'   => null,
+            ], 404);
+        }
+ 
+        return response()->json([
+            'status' => true,
+            'pesan'  => 'Detail jadwal tour berhasil diambil',
+            'data'   => array_merge($this->ringkas($j), [
+                'tim' => $j->penugasan->map(fn ($t) => [
+                    'nama'   => $t->user?->nama,
+                    'peran'  => $t->peran,
+                    'status' => $t->status,
+                ]),
+                'checklist_lengkap' => $j->checklist->where('status', 'lengkap')->count() . '/' . $j->checklist->count(),
+            ]),
         ]);
     }
  
