@@ -1,6 +1,7 @@
 <?php 
   
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api; 
+  
 use App\Http\Controllers\Controller; 
 use App\Models\PaketWisata; 
 use Illuminate\Http\Request; 
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET /api/paket        -> daftar paket wisata 
  *   GET /api/paket/{id}   -> detail satu paket wisata 
  *   Contoh filter: /api/paket?cari=bali&status=aktif 
+ *   Contoh halaman: /api/paket?per_halaman=5&halaman=2 
  */ 
 class PaketApiController extends Controller 
 { 
@@ -22,6 +24,8 @@ class PaketApiController extends Controller
             'cari'   => 'nullable|string|max:100', 
             'status' => 'nullable|in:aktif,nonaktif', 
             'segmen' => 'nullable|in:smart_tour,smart_holiday,al_azam,smart_ticketing', 
+            'per_halaman' => 'nullable|integer|min:1|max:50', 
+            'halaman'     => 'nullable|integer|min:1', 
         ]); 
   
         if ($validator->fails()) { 
@@ -45,13 +49,21 @@ class PaketApiController extends Controller
             $query->where('segmen', $request->segmen); 
         } 
   
-        $data = $query->get()->map(fn ($p) => $this->ringkas($p)); 
+        // 3. Bagi per halaman (default 10 data per halaman) 
+        $hasil = $query->paginate((int) $request->input('per_halaman', 10), ['*'], 'halaman'); 
+        $data  = collect($hasil->items())->map(fn ($p) => $this->ringkas($p)); 
   
         return response()->json([ 
-            'status' => true, 
-            'pesan'  => 'Daftar paket wisata berhasil diambil', 
-            'jumlah' => $data->count(), 
-            'data'   => $data, 
+            'status'  => true, 
+            'pesan'   => 'Daftar paket wisata berhasil diambil', 
+            'jumlah'  => $data->count(), 
+            'halaman' => [ 
+                'sekarang'    => $hasil->currentPage(), 
+                'terakhir'    => $hasil->lastPage(), 
+                'per_halaman' => $hasil->perPage(), 
+                'total_data'  => $hasil->total(), 
+            ], 
+            'data'    => $data, 
         ]); 
     } 
   
@@ -72,23 +84,24 @@ class PaketApiController extends Controller
   
         if (! $p) { 
             return response()->json([ 
-                'status' => false, 
+  'status' => false, 
                 'pesan'  => 'Paket wisata dengan ID ' . $id . ' tidak ditemukan', 
-                'data'   => null, ], 404); 
+                'data'   => null, 
+            ], 404); 
         } 
   
         return response()->json([ 
             'status' => true, 
             'pesan'  => 'Detail paket wisata berhasil diambil', 
             'data'   => array_merge($this->ringkas($p), [ 
-            'deskripsi'   => $p->deskripsi, 
-            'titik_jemput' => $p->titik_jemput, 
-            'itinerary'   => $p->itinerary->map(fn ($i) => [ 
-                'hari_ke' => $i->hari_ke, 
-                'jam'     => $i->jam, 
-                'judul'   => $i->judul, 
-                'lokasi'  => $i->lokasi, 
-            ]), 
+                'deskripsi'   => $p->deskripsi, 
+                'titik_jemput' => $p->titik_jemput, 
+                'itinerary'   => $p->itinerary->map(fn ($i) => [ 
+                    'hari_ke' => $i->hari_ke, 
+                    'jam'     => $i->jam, 
+                    'judul'   => $i->judul, 
+                    'lokasi'  => $i->lokasi, 
+                ]), 
             ]), 
         ]); 
     } 
