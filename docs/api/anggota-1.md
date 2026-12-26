@@ -24,7 +24,7 @@ Berhasil (kode 200):
   "jumlah": 2, 
   "data": [ { "id": 1, "...": "..." } ] 
 } 
-```
+``` 
   
 Data tidak ditemukan (kode 404): 
   
@@ -43,5 +43,31 @@ Parameter tidak valid (kode 422):
   "status": false, 
   "pesan": "Parameter tidak valid", 
   "error": { "status": ["The selected status is invalid."] } 
+} 
+``` 
+  
+## Pembagian halaman (pagination) 
+  
+Semua endpoint daftar mendukung parameter berikut: 
+  
+| Parameter | Aturan | Default | Contoh | 
+|---|---|---|---| 
+| `per_halaman` | angka 1–50 | 10 (keuangan: 12) | `?per_halaman=5` | 
+| `halaman` | angka mulai 1 | 1 | `?halaman=2` | 
+  
+Jawaban daftar sekarang punya bagian `halaman`:
+```json 
+"halaman": { "sekarang": 1, "terakhir": 2, "per_halaman": 5, "total_data": 8 } 
+``` 
+  
+## Pesan validasi 
+  
+Pesan error validasi memakai bahasa Indonesia, contoh untuk `?per_halaman=100`: 
+  
+```json 
+{ 
+  "status": false, 
+  "pesan": "Parameter tidak valid", 
+  "error": { "per_halaman": ["per halaman maksimal 50"] } 
 } 
 ```
