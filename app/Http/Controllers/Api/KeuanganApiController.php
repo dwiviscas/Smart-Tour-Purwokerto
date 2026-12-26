@@ -23,7 +23,7 @@ class KeuanganApiController extends Controller
             'tahun' => 'nullable|digits:4', 
             'per_halaman' => 'nullable|integer|min:1|max:50', 
             'halaman'     => 'nullable|integer|min:1', 
-        ]); 
+        ], $this->pesanValidasi()); 
   
         if ($validator->fails()) { 
             return response()->json([ 
@@ -36,7 +36,7 @@ class KeuanganApiController extends Controller
         $query = DB::table('v_keuangan_bulanan')->orderBy('bulan'); 
   
         if ($request->filled('tahun')) { 
-   $query->where('bulan', 'like', $request->tahun . '-%'); 
+            $query->where('bulan', 'like', $request->tahun . '-%'); 
         } 
   
         // Total dihitung dari SEMUA bulan (bukan hanya halaman ini) 
@@ -52,8 +52,8 @@ class KeuanganApiController extends Controller
             'total'   => [ 
                 'pendapatan'  => (int) $semua->sum('pendapatan'), 
                 'pengeluaran' => (int) $semua->sum('pengeluaran'), 
-                'laba_bersih' => (int) $semua->sum('laba_bersih'), 
-            ], 
+                'laba_bersih' => (int) $semua->sum('laba_bersih'),
+                  ], 
             'halaman' => [ 
                 'sekarang'    => $hasil->currentPage(), 
                 'terakhir'    => $hasil->lastPage(), 
@@ -68,7 +68,8 @@ class KeuanganApiController extends Controller
     public function show($bulan) 
     { 
         // format bulan harus TAHUN-BULAN, contoh 2026-12 
-        $validator = Validator::make(['bulan' => $bulan], ['bulan' => 'date_format:Y-m']); 
+        $validator = Validator::make(['bulan' => $bulan], ['bulan' => 'date_format:Y-m'], $this
+>pesanValidasi()); 
         if ($validator->fails()) { 
             return response()->json([ 
                 'status' => false, 
@@ -102,6 +103,20 @@ class KeuanganApiController extends Controller
             'pendapatan'  => (int) $b->pendapatan, 
             'pengeluaran' => (int) $b->pengeluaran, 
             'laba_bersih' => (int) $b->laba_bersih, 
+        ]; 
+    } 
+  
+    // Pesan error validasi dalam bahasa Indonesia 
+    private function pesanValidasi() 
+    { 
+        return [ 
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values', 
+            'integer'     => ':attribute harus berupa angka bulat', 
+            'string'      => ':attribute harus berupa teks', 
+            'min'         => ':attribute minimal :min', 
+            'max'         => ':attribute maksimal :max', 
+            'date_format' => ':attribute harus berformat :format', 
+            'digits'      => ':attribute harus terdiri dari :digits angka', 
         ]; 
     } 
 } 
