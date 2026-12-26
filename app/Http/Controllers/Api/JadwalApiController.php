@@ -5,18 +5,43 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalTour;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
  
 /**
  * [API] Anggota 4 - REST API Jadwal Tour (Operasional) (hanya membaca data, mengembalikan JSON)
  *   GET /api/jadwal        -> daftar jadwal tour
  *   GET /api/jadwal/{id}   -> detail satu jadwal tour
+ *   Contoh filter: /api/jadwal?status=akan_datang
  */
 class JadwalApiController extends Controller
 {
     // GET /api/jadwal
     public function index(Request $request)
     {
+        // 1. Validasi parameter filter (server-side)
+        $validator = Validator::make($request->all(), [
+            'status' => 'nullable|in:akan_datang,siap_berangkat,berlangsung,selesai,dibatalkan',
+            'dari'   => 'nullable|date_format:Y-m-d',
+        ]);
+ 
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'pesan'  => 'Parameter tidak valid',
+                'error'  => $validator->errors(),
+            ], 422);
+        }
+ 
+        // 2. Ambil data + terapkan filter
         $query = JadwalTour::with(['paket'])->orderBy('tanggal_berangkat');
+ 
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('dari')) {
+            // contoh: ?dari=2026-12-20 -> jadwal yang berangkat mulai tanggal itu
+            $query->where('tanggal_berangkat', '>=', $request->dari);
+        }
  
         $data = $query->get()->map(fn ($j) => $this->ringkas($j));
  
@@ -31,6 +56,16 @@ class JadwalApiController extends Controller
     // GET /api/jadwal/{id}
     public function show($id)
     {
+        // id harus berupa angka bulat positif
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'pesan'  => 'ID harus berupa angka',
+                'error'  => $validator->errors(),
+            ], 422);
+        }
+ 
         $j = JadwalTour::with(['paket', 'penugasan.user', 'checklist'])->find($id);
  
         if (! $j) {
