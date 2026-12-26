@@ -1,4 +1,4 @@
-{{-- [FE] Anggota 3 - Detail Komplain: tindak lanjut, sanksi (Pimpinan), evaluasi ganda --}}
+
 @extends('layouts.admin')
 @section('title', $komplain->no_tiket)
 @section('judul', 'Komplain ' . $komplain->no_tiket)
