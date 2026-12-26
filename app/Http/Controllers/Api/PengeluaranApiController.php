@@ -7,8 +7,9 @@ use App\Models\PengeluaranOperasional;
 use Illuminate\Http\Request; 
   
 /** 
- * [API] Anggota 1 - REST API Pengeluaran Operasional (hanya membaca data, mengembalikan JSON) 
- *   GET /api/pengeluaran        -> daftar pengeluaran operasional 
+ * [API] Anggota 1 - REST API Pengeluaran Operasional (hanya membaca data, mengembalikan JSON)
+ * *   GET /api/pengeluaran        -> daftar pengeluaran operasional 
+ *   GET /api/pengeluaran/{id}   -> detail satu pengeluaran 
  */ 
 class PengeluaranApiController extends Controller 
 { 
@@ -24,6 +25,29 @@ class PengeluaranApiController extends Controller
             'pesan'  => 'Daftar pengeluaran operasional berhasil diambil', 
             'jumlah' => $data->count(), 
             'data'   => $data, 
+        ]); 
+    } 
+  
+    // GET /api/pengeluaran/{id} 
+    public function show($id) 
+    { 
+        $p = PengeluaranOperasional::with(['jadwal.paket'])->find($id); 
+  
+        if (! $p) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'Pengeluaran dengan ID ' . $id . ' tidak ditemukan', 
+                'data'   => null, 
+            ], 404); 
+        } 
+  
+        return response()->json([ 
+            'status' => true, 
+            'pesan'  => 'Detail pengeluaran berhasil diambil', 
+            'data'   => array_merge($this->ringkas($p), [ 
+                'bukti'      => $p->bukti, 
+                'dicatat_pada' => $p->created_at?->format('Y-m-d H:i'), 
+            ]), 
         ]); 
     } 
   
