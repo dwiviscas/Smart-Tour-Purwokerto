@@ -1,4 +1,3 @@
-{{-- [FE] Anggota 2 - Paket Wisata (desain Figma: Paket wisata) + modal Tambah Paket --}}
 @extends('layouts.admin')
 @section('title', 'Paket Wisata')
 @section('judul', 'Paket Wisata')
