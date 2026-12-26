@@ -1,4 +1,3 @@
-{{-- [FE] Anggota 3 - Komplain & Evaluasi (UC11) + modal Catat Komplain --}}
 @extends('layouts.admin')
 @section('title', 'Komplain & Evaluasi')
 @section('judul', 'Komplain & Evaluasi')
