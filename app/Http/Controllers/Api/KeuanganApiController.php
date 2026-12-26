@@ -1,21 +1,40 @@
-<?php 
+<?php
   
 namespace App\Http\Controllers\Api; 
   
 use App\Http\Controllers\Controller; 
 use Illuminate\Http\Request; 
 use Illuminate\Support\Facades\DB; 
+use Illuminate\Support\Facades\Validator; 
   
 /** 
  * [API] Anggota 1 - REST API Ringkasan Keuangan Bulanan (dari view v_keuangan_bulanan) 
  *   GET /api/keuangan           -> pendapatan, pengeluaran, laba per bulan 
  *   GET /api/keuangan/{bulan}   -> satu bulan, contoh /api/keuangan/2026-12 
+ *   Contoh filter: /api/keuangan?tahun=2026 
  */ 
 class KeuanganApiController extends Controller 
-{ // GET /api/keuangan 
+{ 
+    // GET /api/keuangan 
     public function index(Request $request) 
     { 
+        $validator = Validator::make($request->all(), [ 
+            'tahun' => 'nullable|digits:4', 
+        ]); 
+  
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'Parameter tidak valid', 
+                'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
         $query = DB::table('v_keuangan_bulanan')->orderBy('bulan'); 
+  
+        if ($request->filled('tahun')) { 
+            $query->where('bulan', 'like', $request->tahun . '-%'); 
+        } 
   
         $data = $query->get()->map(fn ($b) => $this->ringkas($b)); 
   
@@ -35,6 +54,16 @@ class KeuanganApiController extends Controller
     // GET /api/keuangan/{bulan} 
     public function show($bulan) 
     { 
+        // format bulan harus TAHUN-BULAN, contoh 2026-12 
+        $validator = Validator::make(['bulan' => $bulan], ['bulan' => 'date_format:Y-m']); 
+        if ($validator->fails()) { 
+            return response()->json([ 
+                'status' => false, 
+                'pesan'  => 'Format bulan harus TAHUN-BULAN, contoh 2026-12', 
+                'error'  => $validator->errors(), 
+            ], 422); 
+        } 
+  
         $baris = DB::table('v_keuangan_bulanan')->where('bulan', $bulan)->first(); 
   
         if (! $baris) { 
@@ -43,8 +72,9 @@ class KeuanganApiController extends Controller
                 'pesan'  => 'Belum ada transaksi pada bulan ' . $bulan, 
                 'data'   => null, 
             ], 404); 
-        }
-         return response()->json([ 
+ } 
+  
+        return response()->json([ 
             'status' => true, 
             'pesan'  => 'Ringkasan keuangan bulan ' . $bulan . ' berhasil diambil', 
             'data'   => $this->ringkas($baris), 
@@ -61,4 +91,4 @@ class KeuanganApiController extends Controller
             'laba_bersih' => (int) $b->laba_bersih, 
         ]; 
     } 
-}
+} 
