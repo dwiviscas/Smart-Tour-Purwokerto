@@ -7,12 +7,7 @@ use App\Models\Komplain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-/**
- * [API] Anggota 3 - REST API Komplain (hanya membaca data, mengembalikan JSON)
- * GET /api/komplain        -> daftar komplain
- * GET /api/komplain/{id}   -> detail satu komplain
- * Contoh filter: /api/komplain?status=terbuka
- */
+
 class KomplainApiController extends Controller
 {
     // GET /api/komplain
