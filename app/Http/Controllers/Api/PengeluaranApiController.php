@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET /api/pengeluaran        -> daftar pengeluaran operasional 
  *   GET /api/pengeluaran/{id}   -> detail satu pengeluaran 
  *   Contoh filter: /api/pengeluaran?kategori=promosi&bulan=2026-12 
+ *   Contoh halaman: /api/pengeluaran?per_halaman=5&halaman=2 
  */ 
 class PengeluaranApiController extends Controller 
 { 
@@ -22,6 +23,8 @@ class PengeluaranApiController extends Controller
         $validator = Validator::make($request->all(), [ 
             'kategori' => 'nullable|in:honor_personel,perlengkapan,promosi,operasional_kantor,lainnya', 
             'bulan'    => 'nullable|date_format:Y-m', 
+            'per_halaman' => 'nullable|integer|min:1|max:50', 
+ 'halaman'     => 'nullable|integer|min:1', 
         ]); 
   
         if ($validator->fails()) { 
@@ -43,13 +46,21 @@ class PengeluaranApiController extends Controller
             $query->where('tanggal', 'like', $request->bulan . '%'); 
         } 
   
-        $data = $query->get()->map(fn ($p) => $this->ringkas($p)); 
+        // 3. Bagi per halaman (default 10 data per halaman) 
+        $hasil = $query->paginate((int) $request->input('per_halaman', 10), ['*'], 'halaman'); 
+        $data  = collect($hasil->items())->map(fn ($p) => $this->ringkas($p)); 
   
         return response()->json([ 
-            'status' => true, 
-            'pesan'  => 'Daftar pengeluaran operasional berhasil diambil', 
-            'jumlah' => $data->count(), 
-            'data'   => $data, 
+            'status'  => true, 
+            'pesan'   => 'Daftar pengeluaran operasional berhasil diambil', 
+            'jumlah'  => $data->count(), 
+            'halaman' => [ 
+                'sekarang'    => $hasil->currentPage(), 
+                'terakhir'    => $hasil->lastPage(), 
+                'per_halaman' => $hasil->perPage(), 
+                'total_data'  => $hasil->total(), 
+            ], 
+            'data'    => $data, 
         ]); 
     } 
   
@@ -62,7 +73,7 @@ class PengeluaranApiController extends Controller
             return response()->json([ 
                 'status' => false, 
                 'pesan'  => 'ID harus berupa angka', 
- 'error'  => $validator->errors(), 
+                'error'  => $validator->errors(), 
             ], 422); 
         } 
   
@@ -87,7 +98,7 @@ class PengeluaranApiController extends Controller
     } 
   
     // Mengubah satu baris data menjadi array yang rapi untuk JSON 
-    private function ringkas($p) 
+  private function ringkas($p) 
     { 
         return [ 
             'id'         => $p->id, 
