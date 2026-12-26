@@ -1,17 +1,15 @@
 {{-- [FE] Anggota 1 - Keuangan (desain Figma: Keuangan) --}}
 @extends('layouts.admin')
-
 @section('title', 'Keuangan')
 @section('judul', 'Keuangan')
 @section('subjudul', 'Kelola keuangan perusahaan')
-
+ 
 @php
     $rp = fn ($angka) => 'Rp ' . number_format($angka, 0, ',', '.');
     $maks = max(1, $grafik->max('pendapatan'), $grafik->max('pengeluaran'));
 @endphp
-
+ 
 @section('content')
-
 {{-- Filter periode --}}
 <form method="GET" class="flex flex-wrap items-end gap-3">
     <div>
@@ -25,14 +23,14 @@
     <button class="rounded-xl bg-secondary px-5 py-2 font-semibold text-white">Terapkan</button>
     <button type="button" data-modal-buka="modal-pengeluaran" class="ml-auto rounded-xl bg-primary px-5 py-2 font-semibold text-white">+ Catat Pengeluaran</button>
 </form>
-
+ 
 {{-- Kartu total --}}
 <div class="mt-6 grid gap-5 md:grid-cols-3">
     <x-stat-card judul="Total Pendapatan" :nilai="$rp($total['total_pendapatan'])" ikon="uang" warna="green" />
     <x-stat-card judul="Total Pengeluaran" :nilai="$rp($total['total_pengeluaran'])" ikon="kartu" warna="orange" />
     <x-stat-card judul="Laba Bersih" :nilai="$rp($total['laba_bersih'])" ikon="uang" warna="blue" />
 </div>
-
+ 
 {{-- Grafik Pendapatan VS Pengeluaran --}}
 <div class="mt-6 rounded-2xl bg-canvas p-6 shadow-md">
     <div class="flex items-center justify-between">
@@ -42,7 +40,7 @@
             <span class="flex items-center gap-2"><span class="h-3 w-3 rounded bg-red-500"></span> Pengeluaran</span>
         </div>
     </div>
-
+ 
     @if ($grafik->isEmpty())
         <div class="mt-6"><x-empty-state pesan="Belum ada data keuangan di periode ini." /></div>
     @else
@@ -61,7 +59,7 @@
         </div>
     @endif
 </div>
-
+ 
 {{-- Pengeluaran terbaru --}}
 <div class="mt-6 rounded-2xl bg-canvas p-6 shadow-md">
     <h3 class="text-lg font-bold">Pengeluaran Operasional Terbaru</h3>
@@ -77,7 +75,6 @@
                     <div class="flex justify-end gap-2">
                         {{-- UPDATE: buka modal edit milik baris ini --}}
                         <button type="button" data-modal-buka="modal-edit-pengeluaran-{{ $p->id }}" class="rounded-lg bg-blue-50 px-3 py-1 font-semibold text-secondary">Edit</button>
-
                         {{-- DELETE: minta konfirmasi dulu --}}
                         <form action="{{ route('admin.pengeluaran.destroy', $p->id) }}" method="POST" data-konfirmasi="Yakin hapus pengeluaran ini?">
                             @csrf @method('DELETE')
@@ -91,7 +88,7 @@
         @endforelse
     </table>
 </div>
-
+ 
 {{-- Modal catat pengeluaran --}}
 <x-modal id="modal-pengeluaran" judul="Catat Pengeluaran">
     <form action="{{ route('admin.pengeluaran.store') }}" method="POST" class="space-y-4">
@@ -112,7 +109,7 @@
         <button class="w-full rounded-xl bg-secondary py-3 font-semibold text-white">Simpan</button>
     </form>
 </x-modal>
-
+ 
 {{-- Modal EDIT pengeluaran (satu modal untuk setiap baris) --}}
 @foreach ($pengeluaran as $p)
     <x-modal id="modal-edit-pengeluaran-{{ $p->id }}" judul="Edit Pengeluaran">
@@ -133,5 +130,4 @@
         </form>
     </x-modal>
 @endforeach
-
 @endsection

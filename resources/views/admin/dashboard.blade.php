@@ -1,19 +1,17 @@
 {{-- [FE] Anggota 1 - Dashboard (desain Figma: Admin 1) - UC12 --}}
 @extends('layouts.admin')
-
 @section('title', 'Dashboard')
 @section('judul', 'Dashboard')
 @section('subjudul', 'Berikut ringkasan aktivitas Smart Tour hari ini')
-
+ 
 @php
     $rp = fn ($angka) => 'Rp ' . number_format($angka, 0, ',', '.');
     $maksTren = max(1, collect($trenReservasi)->max('jumlah'));
 @endphp
-
+ 
 @section('content')
-
 <h2 class="text-3xl font-semibold">Selamat {{ $sapaan }}, {{ auth()->user()->nama }} 👋</h2>
-
+ 
 {{-- ===== 1. KARTU RINGKASAN ===== --}}
 <div class="mt-6 grid gap-5 md:grid-cols-4">
     <x-stat-card judul="Total Reservasi" :nilai="$ringkasan->total_reservasi" ikon="reservasi" warna="blue"
@@ -25,9 +23,8 @@
     <x-stat-card judul="Pembayaran Tertunda" :nilai="$ringkasan->jatuh_tempo_7_hari + $ringkasan->pembayaran_terlambat" ikon="kartu" warna="orange"
                  :keterangan="$ringkasan->pembayaran_terlambat . ' terlambat'" />
 </div>
-
+ 
 <div class="mt-6 grid gap-5 md:grid-cols-3">
-
     {{-- ===== 2. TREN RESERVASI (grafik batang sederhana) ===== --}}
     <div class="rounded-2xl bg-canvas p-6 shadow-md md:col-span-2">
         <h3 class="text-lg font-bold">Tren Reservasi</h3>
@@ -45,7 +42,7 @@
             @endforeach
         </div>
     </div>
-
+ 
     {{-- ===== 3. AKTIVITAS TERBARU ===== --}}
     <div class="rounded-2xl bg-canvas p-6 shadow-md">
         <h3 class="text-lg font-bold">Aktivitas Terbaru</h3>
@@ -66,7 +63,7 @@
         </div>
     </div>
 </div>
-
+ 
 {{-- ===== 4. PERINGATAN & TINDAKAN ===== --}}
 <div class="mt-6 rounded-2xl bg-canvas p-6 shadow-md">
     <div class="flex items-center justify-between">
@@ -95,9 +92,8 @@
         </a>
     </div>
 </div>
-
+ 
 <div class="mt-6 grid gap-5 md:grid-cols-2">
-
     {{-- ===== 5. PEMBAYARAN JATUH TEMPO (H-7) ===== --}}
     <div class="rounded-2xl bg-canvas p-6 shadow-md">
         <h3 class="text-lg font-bold">Pembayaran Jatuh Tempo</h3>
@@ -115,8 +111,7 @@
             @endforelse
         </table>
     </div>
-
-    {{-- ===== 6. KESIAPAN H-1 ===== --}}
+{{-- ===== 6. KESIAPAN H-1 ===== --}}
     <div class="rounded-2xl bg-canvas p-6 shadow-md">
         <h3 class="text-lg font-bold">Kesiapan Keberangkatan (H-1)</h3>
         <table class="mt-4 w-full text-sm">
@@ -134,5 +129,4 @@
         </table>
     </div>
 </div>
-
 @endsection
