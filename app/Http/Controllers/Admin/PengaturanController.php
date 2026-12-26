@@ -1,19 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
-
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-
-class PengaturanController extends Controller
-{
-    public function index()
-    {
-        return view('admin.pengaturan');
-    }
-
-    public function update(Request $request)
-    {
-        return back()->with('success', 'Pengaturan berhasil diperbarui.');
-    }
-}
+/**
+ * [BE] Anggota 1 - PengaturanController - Pengaturan profil, notifikasi, privasi, bantuan
+ *
+ * Method & route:
+ *   index()  GET /admin/pengaturan -> admin.pengaturan        -> view admin.pengaturan
+ *   update() PUT /admin/pengaturan -> admin.pengaturan.update
+ *
+ *   Tabel: users, pengaturan_user, masukan
+ */
