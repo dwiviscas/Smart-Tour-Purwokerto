@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 /**
  * [API] Anggota 4 - REST API Pegawai (Tim & Pemandu) (hanya membaca data, mengembalikan JSON)
  *   GET /api/pegawai        -> daftar pegawai
+ *   GET /api/pegawai/{id}   -> detail satu pegawai
  */
 class PegawaiApiController extends Controller
 {
@@ -24,6 +25,32 @@ class PegawaiApiController extends Controller
             'pesan'  => 'Daftar pegawai berhasil diambil',
             'jumlah' => $data->count(),
             'data'   => $data,
+        ]);
+    }
+ 
+    // GET /api/pegawai/{id}
+    public function show($id)
+    {
+        $p = Pegawai::with(['user', 'ketersediaan'])->find($id);
+ 
+        if (! $p) {
+            return response()->json([
+                'status' => false,
+                'pesan'  => 'Pegawai dengan ID ' . $id . ' tidak ditemukan',
+                'data'   => null,
+            ], 404);
+        }
+ 
+        return response()->json([
+            'status' => true,
+            'pesan'  => 'Detail pegawai berhasil diambil',
+            'data'   => array_merge($this->ringkas($p), [
+                'email'      => $p->user?->email,
+                'no_hp'      => $p->user?->no_hp,
+                'keahlian'   => $p->keahlian,
+                'bahasa'     => $p->bahasa,
+                'hari_siap'  => $p->ketersediaan->pluck('hari'),
+            ]),
         ]);
     }
  
