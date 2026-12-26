@@ -26,7 +26,7 @@ class PaketApiController extends Controller
             'segmen' => 'nullable|in:smart_tour,smart_holiday,al_azam,smart_ticketing', 
             'per_halaman' => 'nullable|integer|min:1|max:50', 
             'halaman'     => 'nullable|integer|min:1', 
-        ]); 
+        ], $this->pesanValidasi()); 
   
         if ($validator->fails()) { 
             return response()->json([ 
@@ -71,7 +71,7 @@ class PaketApiController extends Controller
     public function show($id) 
     { 
         // id harus berupa angka bulat positif 
-        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']); 
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1'], $this->pesanValidasi()); 
         if ($validator->fails()) { 
             return response()->json([ 
                 'status' => false, 
@@ -84,10 +84,9 @@ class PaketApiController extends Controller
   
         if (! $p) { 
             return response()->json([ 
-  'status' => false, 
+                'status' => false, 
                 'pesan'  => 'Paket wisata dengan ID ' . $id . ' tidak ditemukan', 
-                'data'   => null, 
-            ], 404); 
+                'data'   => null, ], 404); 
         } 
   
         return response()->json([ 
@@ -122,4 +121,18 @@ class PaketApiController extends Controller
             'status'     => $p->status, 
         ]; 
     } 
-} 
+  
+    // Pesan error validasi dalam bahasa Indonesia 
+    private function pesanValidasi() 
+    { 
+        return [ 
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values', 
+            'integer'     => ':attribute harus berupa angka bulat', 
+            'string'      => ':attribute harus berupa teks', 
+            'min'         => ':attribute minimal :min', 
+            'max'         => ':attribute maksimal :max', 
+            'date_format' => ':attribute harus berformat :format', 
+            'digits'      => ':attribute harus terdiri dari :digits angka', 
+        ]; 
+    } 
+}
