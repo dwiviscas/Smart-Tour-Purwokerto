@@ -25,7 +25,7 @@ class JadwalApiController extends Controller
             'dari'   => 'nullable|date_format:Y-m-d',
             'per_halaman' => 'nullable|integer|min:1|max:50',
             'halaman'     => 'nullable|integer|min:1',
-        ]);
+        ], $this->pesanValidasi());
  
         if ($validator->fails()) {
             return response()->json([
@@ -68,7 +68,7 @@ class JadwalApiController extends Controller
     public function show($id)
     {
         // id harus berupa angka bulat positif
-        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1']);
+        $validator = Validator::make(['id' => $id], ['id' => 'integer|min:1'], $this->pesanValidasi());
         if ($validator->fails()) {
             return response()->json([
                 'status' => false,
@@ -114,6 +114,20 @@ class JadwalApiController extends Controller
             'terisi'            => $j->terisi,
             'sisa_kuota'        => $j->sisa_kuota,
             'status'            => $j->status,
+        ];
+    }
+ 
+    // Pesan error validasi dalam bahasa Indonesia
+    private function pesanValidasi()
+    {
+        return [
+            'in'          => 'Nilai :attribute tidak dikenal. Pilihan yang benar: :values',
+            'integer'     => ':attribute harus berupa angka bulat',
+            'string'      => ':attribute harus berupa teks',
+            'min'         => ':attribute minimal :min',
+            'max'         => ':attribute maksimal :max',
+            'date_format' => ':attribute harus berformat :format',
+            'digits'      => ':attribute harus terdiri dari :digits angka',
         ];
     }
 }
