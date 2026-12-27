@@ -28,11 +28,11 @@
         /* BAGIAN KIRI */
         .left {
             width: 50%;
-            padding: 65px 9%;
+            padding: 40px 9%;            /* tadinya 65px 9%, bagian atas dikecilkan */
             color: white;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             position: relative;
             overflow: hidden;
             background:
@@ -43,16 +43,23 @@
                 center/cover;
         }
 
+        
         .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             font-size: 25px;
-            font-weight: 700; 
-            margin-bottom: 75px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+        /* BAGIAN LOGOOO */
+        .logo img {
+            display: block;
+            width: 100px;
+            height: auto;
         }
 
-        .logo span {
-            color: #70aaff;
-        }
-
+        
         .welcome {
             font-size: 45px;
             font-weight: 500;
@@ -62,6 +69,10 @@
             font-size: 64px;
             font-weight: 800;
             line-height: 1.2;
+        }
+
+        span {
+            color: #70aaff;
         }
 
         .description {
@@ -240,12 +251,12 @@
     <div class="left">
 
         <div class="logo">
-            <img src="logo.jpeg" alt="profil" width="200px" height="230px">
-            ✈ Smart <span>Tour</span>
+            <!-- ✈  -->
+             <img src="{{ asset('images/logo.png') }}" alt="" >
         </div>
 
         <marquee><div class="welcome">Welcome To</div></marquee>
-        <div class="brand">Smart Tour</div>
+        <div class="brand">Smart <span>Tour</span></div>
 
         <p class="description">
             Sistem Informasi Manajemen Operasional
