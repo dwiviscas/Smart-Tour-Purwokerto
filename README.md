@@ -1,6 +1,6 @@
 Smart Tour Purwokerto
 
-Sistem Informasi Manajemen Operasional Smart Tour Purwokerto. Tugas Besar APSI - Kelompok 6 - SI-09-C - Telkom University Purwokerto.
+Sistem Informasi Manajemen Operasional Smart Tour Purwokerto. Tugas Besar Pengembangan Aplikasi Website - Kelompok 6 - SI-09-C - Telkom University Purwokerto.
 
 Anggota
 Anggota 1 - Yunita Rahmah : Login, Dashboard, Keuangan (Pengeluaran), Pengaturan
