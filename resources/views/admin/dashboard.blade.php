@@ -29,6 +29,7 @@
 <div class="mt-6 grid gap-5 md:grid-cols-3">
 
     {{-- ===== 2. TREN RESERVASI (grafik batang sederhana) ===== --}}
+    <!-- BAGIAN Tren Reservasi -->
     <div class="rounded-2xl bg-canvas p-6 shadow-md md:col-span-2">
         <h3 class="text-lg font-bold">Tren Reservasi</h3>
         <div class="mt-6 flex h-48 items-end justify-around gap-4 border-b-2 border-primary">

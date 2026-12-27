@@ -6,7 +6,7 @@
     <title>Login - Smart Tour</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-            * {
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -42,7 +42,6 @@
                 url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200')
                 center/cover;
         }
-
         
         .logo {
             display: flex;
@@ -181,6 +180,41 @@
             box-shadow: 0 0 0 4px rgba(39,103,232,.10);
         }
 
+        /* ===== TOMBOL LIHAT / SEMBUNYIKAN KATA SANDI ===== */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 52px; /* ruang untuk ikon di kanan */
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #758197;
+            transition: color .3s;
+        }
+
+        .toggle-password:hover {
+            color: #2767e8;
+        }
+
+        .toggle-password svg {
+            width: 21px;
+            height: 21px;
+            display: block;
+        }
+
         .options {
             display: flex;
             justify-content: space-between;
@@ -302,7 +336,7 @@
             @if($errors->any())
                 <p class="error">{{ $errors->first() }}</p>
             @endif
-
+<!-- BAGIANN BUAT MASUK GITUUU -->
             <form action="{{ route('login') }}" method="POST">
                 @csrf
 
@@ -319,12 +353,35 @@
 
                 <div class="form-group">
                     <label>Kata Sandi</label>
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Masukkan kata sandi"
-                        required
-                    >
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Masukkan kata sandi"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Tampilkan kata sandi"
+                            title="Tampilkan kata sandi"
+                        >
+                            {{-- Ikon mata (tersembunyi) --}}
+                            <svg id="iconEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            {{-- Ikon mata dicoret (tampil saat password terlihat) --}}
+                            <svg id="iconEyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="options">
@@ -337,7 +394,7 @@
                         Lupa kata sandi?
                     </a>
                 </div>
-
+<!-- BAGIAN BOOTON BUAT MASUK KE HALAMAN DASHBOARD -->
                 <button type="submit" class="btn-login">
                     Masuk →
                 </button>
@@ -353,6 +410,29 @@
     </div>
 
 </div>
+
+<script>
+    // Toggle tampilkan / sembunyikan kata sandi
+    const passwordInput = document.getElementById('password');
+    const toggleButton  = document.getElementById('togglePassword');
+    const iconEye       = document.getElementById('iconEye');
+    const iconEyeOff    = document.getElementById('iconEyeOff');
+
+    toggleButton.addEventListener('click', function () {
+        const isHidden = passwordInput.type === 'password';
+
+        passwordInput.type = isHidden ? 'text' : 'password';
+
+        // Tukar ikon
+        iconEye.style.display    = isHidden ? 'none' : 'block';
+        iconEyeOff.style.display = isHidden ? 'block' : 'none';
+
+        // Ganti label aksesibilitas
+        const label = isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+        toggleButton.setAttribute('aria-label', label);
+        toggleButton.setAttribute('title', label);
+    });
+</script>
 
 </body>
 </html>
