@@ -69,3 +69,4 @@
 <span {{ $attributes->merge(['class' => "inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold $warna"]) }}>
     {{ $teks }}
 </span>
+
